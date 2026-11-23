@@ -44,8 +44,11 @@ export function completar(texto, valores) {
 
 export const sirvePara = (plantilla, canal) => plantilla.canal === 'ambos' || plantilla.canal === canal
 
+// número ya armado con numeroWhatsApp (formato internacional, solo dígitos). Sin número no hay enlace.
 export function enlaceWhatsApp(numero, texto) {
-  return `https://wa.me/${numero}${texto ? `?text=${encodeURIComponent(texto)}` : ''}`
+  const digitos = String(numero || '').replace(/\D/g, '')
+  if (!digitos) return null
+  return `https://wa.me/${digitos}${texto ? `?text=${encodeURIComponent(texto)}` : ''}`
 }
 
 export function enlaceGmail(email, { asunto = '', texto = '' } = {}) {

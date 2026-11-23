@@ -372,8 +372,15 @@ export default function DetalleLead({ lead, userId, rol, miNombre, equipo, onCer
                 </a>
               )
             ) : (
-              <span className="flex-1 text-center text-xs py-2 rounded-md border border-border-tertiary text-text-tertiary">
-                Sin teléfono
+              <span
+                className="flex-1 text-center text-xs py-2 rounded-md border border-border-tertiary text-text-tertiary"
+                title={
+                  lead.telefono
+                    ? 'Para abrir WhatsApp, el teléfono tiene que tener el código de área (por ejemplo, 11 4123 4567)'
+                    : undefined
+                }
+              >
+                {lead.telefono ? 'Falta el código de área' : 'Sin teléfono'}
               </span>
             )}
             {destino ? (

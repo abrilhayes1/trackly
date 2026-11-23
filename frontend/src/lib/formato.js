@@ -29,11 +29,33 @@ export function desdeInputDateTime(valor) {
   return valor ? new Date(valor).toISOString() : null
 }
 
-// wa.me necesita el número con código de país. Asume celular argentino (549 + número).
+// wa.me necesita el número en formato internacional, sin "+" ni espacios. Para Argentina es
+// 54 + 9 + código de área + número, sin el 0 del código de área ni el 15 de los celulares:
+//   "011 15 4123-4567", "11 4123 4567" y "+54 11 4123 4567" -> 5491141234567
+// Un número con "+" (o "00") de otro país queda como está. Si no alcanza para armarlo (por ejemplo,
+// falta el código de área) devuelve null: mejor no abrir el chat que abrir uno equivocado.
 export function numeroWhatsApp(telefono) {
-  let digitos = (telefono || '').replace(/\D/g, '')
+  const texto = String(telefono || '').trim()
+  let digitos = texto.replace(/\D/g, '')
   if (!digitos) return null
-  if (digitos.startsWith('54')) return digitos
-  digitos = digitos.replace(/^0+/, '')
+
+  const internacional = texto.startsWith('+') || digitos.startsWith('00')
+  digitos = digitos.replace(/^00/, '')
+  if (internacional && !digitos.startsWith('54')) return digitos.length >= 8 ? digitos : null
+
+  // con el código de país: se saca el 54 y el 9 (si estaba) para normalizar
+  if (digitos.startsWith('54') && (internacional || digitos.length >= 12)) {
+    digitos = digitos.slice(2).replace(/^9/, '')
+  }
+  digitos = digitos.replace(/^0/, '')
+
+  // el 15 de los celulares va después del código de área (de 2 a 4 dígitos)
+  if (digitos.length === 12) {
+    const largo = [2, 3, 4].find((n) => digitos.slice(n, n + 2) === '15')
+    if (largo) digitos = digitos.slice(0, largo) + digitos.slice(largo + 2)
+  }
+
+  // código de área + número son 10 dígitos; ninguno empieza con 15 (eso es un celular sin código de área)
+  if (digitos.length !== 10 || digitos.startsWith('15')) return null
   return `549${digitos}`
 }
