@@ -5,6 +5,7 @@ const { fechaValida, validarRecordatorio, ordenarRecordatorios } = require('../s
 const { limpiarEmails } = require('../src/lib/configEquipo');
 const { validarDefinicion } = require('../src/lib/reportes');
 const { traducirErrorDeBase, lanzarSiError } = require('../src/lib/errores');
+const { filtrosBusqueda } = require('../src/lib/busqueda');
 
 test('fechaValida acepta fechas reales y rechaza las imposibles', () => {
   assert.equal(fechaValida('2026-10-21'), true);
@@ -115,4 +116,13 @@ test('los contactos repetidos llegan con el mensaje de la base y código 409', (
   const error = traducirErrorDeBase({ code: '23505', message: 'Ya hay un contacto con el email ana@x.com: Ana López' });
   assert.equal(error.status, 409);
   assert.equal(error.message, 'Ya hay un contacto con el email ana@x.com: Ana López');
+});
+
+test('filtrosBusqueda arma el filtro del buscador y no busca con menos de 2 letras', () => {
+  assert.equal(filtrosBusqueda(''), null);
+  assert.equal(filtrosBusqueda(' a '), null);
+  assert.equal(filtrosBusqueda('%*'), null);
+  assert.equal(filtrosBusqueda('ana'), 'nombre.ilike."%ana%",email.ilike."%ana%",telefono.ilike."%ana%"');
+  assert.match(filtrosBusqueda('11 4567'), /telefono\.ilike\."%114567%"/);
+  assert.match(filtrosBusqueda('Ana@Mail.com'), /emails_extra\.cs\.\{ana@mail\.com\}/);
 });

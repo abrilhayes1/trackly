@@ -1,5 +1,6 @@
 // Lógica de los cierres de leads (ganado / perdido).
 const { ErrorHttp, lanzarSiError } = require('../lib/errores');
+const { filtrosBusqueda } = require('../lib/busqueda');
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_POR_PAGINA = 100;
@@ -8,8 +9,9 @@ const MAX_POR_PAGINA = 100;
 // - ?campos=analisis: todos, solo lead_id, tipo, datos y motivo (Reportes y Estadísticas).
 // - ?limite=30&desde=0 (y ?asesor=<id> para el líder): una página para "Casos exitosos" y
 //   "Cerrados perdidos", del más nuevo al más viejo; devuelve { cierres, hayMas }.
+//   Con ?q=texto busca por nombre, teléfono o email del contacto.
 // - sin nada: todos con el lead (como antes).
-async function listar(supabase, { tipo, campos, limite, desde, asesor } = {}) {
+async function listar(supabase, { tipo, campos, limite, desde, asesor, q } = {}) {
   const filtrarTipo = (consulta) => (tipo === 'ganado' || tipo === 'perdido' ? consulta.eq('tipo', tipo) : consulta);
 
   if (campos === 'analisis') {
@@ -28,8 +30,10 @@ async function listar(supabase, { tipo, campos, limite, desde, asesor } = {}) {
     throw new ErrorHttp(400, `"limite" va de 1 a ${MAX_POR_PAGINA} y "desde" tiene que ser 0 o más`);
   }
 
-  // con filtro por asesor, el lead tiene que existir y ser de ese asesor (!inner)
-  const lead = asesor ? 'lead:leads!inner(*, asesor:profiles!asesor_id(nombre))' : 'lead:leads(*, asesor:profiles!asesor_id(nombre))';
+  const busqueda = filtrosBusqueda(q);
+  // con filtro por asesor o búsqueda, el lead tiene que existir y cumplirlo (!inner)
+  const lead =
+    asesor || busqueda ? 'lead:leads!inner(*, asesor:profiles!asesor_id(nombre))' : 'lead:leads(*, asesor:profiles!asesor_id(nombre))';
   let consulta = filtrarTipo(
     supabase
       .from('cierres')
@@ -38,6 +42,7 @@ async function listar(supabase, { tipo, campos, limite, desde, asesor } = {}) {
       .order('id', { ascending: true }),
   );
   if (asesor) consulta = consulta.eq('lead.asesor_id', asesor);
+  if (busqueda) consulta = consulta.or(busqueda, { referencedTable: 'lead' });
   // se pide uno de más para saber si hay otra página
   if (paginado) consulta = consulta.range(inicio, inicio + cantidad);
 

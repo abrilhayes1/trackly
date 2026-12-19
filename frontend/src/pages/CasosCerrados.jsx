@@ -43,9 +43,11 @@ function primerNombre(nombre) {
 
 const POR_PAGINA = 30
 
-// una página de cierres, del más nuevo al más viejo; el filtro por asesor lo hace el servidor
-const urlPagina = (tipo, asesor, desde) =>
-  `/api/cierres?tipo=${tipo}&limite=${POR_PAGINA}&desde=${desde}${asesor ? `&asesor=${asesor}` : ''}`
+// una página de cierres, del más nuevo al más viejo; el filtro por asesor y la búsqueda los hace el servidor
+const urlPagina = (tipo, asesor, desde, q) =>
+  `/api/cierres?tipo=${tipo}&limite=${POR_PAGINA}&desde=${desde}${asesor ? `&asesor=${asesor}` : ''}${
+    q ? `&q=${encodeURIComponent(q)}` : ''
+  }`
 
 export default function CasosCerrados({ tipo, rol, onAbrirLead, cambios }) {
   const [cierres, setCierres] = useState([])
@@ -55,14 +57,22 @@ export default function CasosCerrados({ tipo, rol, onAbrirLead, cambios }) {
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState(null)
   const [filtro, setFiltro] = useState('')
+  const [busqueda, setBusqueda] = useState('')
+  const [q, setQ] = useState('')
 
   const t = textosDe(useTerminos())[tipo]
   const camposCierre = useConfigEquipo().config?.campos_cierre || []
   const esLider = rol === 'lider'
 
-  // se carga al abrir la pantalla, al cambiar el filtro y cada vez que se modifica un lead desde la tarjeta
+  // el buscador espera a que dejes de escribir (desde 2 letras)
   useEffect(() => {
-    apiFetch(urlPagina(tipo, filtro, 0))
+    const espera = setTimeout(() => setQ(busqueda.trim().length >= 2 ? busqueda.trim() : ''), 300)
+    return () => clearTimeout(espera)
+  }, [busqueda])
+
+  // se carga al abrir la pantalla, al cambiar el filtro o la búsqueda y cada vez que se modifica un lead desde la tarjeta
+  useEffect(() => {
+    apiFetch(urlPagina(tipo, filtro, 0, q))
       .then((datos) => {
         setCierres(datos.cierres)
         setHayMas(datos.hayMas)
@@ -70,7 +80,7 @@ export default function CasosCerrados({ tipo, rol, onAbrirLead, cambios }) {
       })
       .catch((e) => setError(e.message))
       .finally(() => setCargando(false))
-  }, [tipo, cambios, filtro])
+  }, [tipo, cambios, filtro, q])
 
   // el líder filtra por cualquier persona del equipo
   useEffect(() => {
@@ -83,7 +93,7 @@ export default function CasosCerrados({ tipo, rol, onAbrirLead, cambios }) {
   async function verMas() {
     setCargandoMas(true)
     try {
-      const datos = await apiFetch(urlPagina(tipo, filtro, cierres.length))
+      const datos = await apiFetch(urlPagina(tipo, filtro, cierres.length, q))
       // por si alguien cerró uno nuevo mientras tanto, no se repiten
       setCierres((actuales) => [...actuales, ...datos.cierres.filter((c) => !actuales.some((a) => a.id === c.id))])
       setHayMas(datos.hayMas)
@@ -101,7 +111,16 @@ export default function CasosCerrados({ tipo, rol, onAbrirLead, cambios }) {
 
   return (
     <div className="p-5">
-      <h1 className="text-base font-semibold tracking-tight text-text-primary mb-[3px]">{esLider ? t.tituloLider : t.titulo}</h1>
+      <div className="flex items-center justify-between gap-3 mb-[3px]">
+        <h1 className="text-base font-semibold tracking-tight text-text-primary">{esLider ? t.tituloLider : t.titulo}</h1>
+        <input
+          value={busqueda}
+          onChange={(e) => setBusqueda(e.target.value)}
+          placeholder="Buscar por nombre, teléfono o email..."
+          aria-label="Buscar"
+          className="w-64 text-xs px-3 py-1.5 rounded-md border border-border-secondary bg-bg-secondary text-text-primary focus:outline-none focus:border-accent focus:bg-bg-primary"
+        />
+      </div>
       <p className="text-xs text-text-secondary mb-5">{esLider ? t.subLider : t.sub}</p>
 
       {cargando && <p className="text-sm text-text-secondary">Cargando...</p>}
@@ -134,7 +153,9 @@ export default function CasosCerrados({ tipo, rol, onAbrirLead, cambios }) {
       )}
 
       {!cargando && !error && visibles.length === 0 && (
-        <p className="text-center py-8 text-xs text-text-tertiary">{t.vacio(filtroActivo !== '')}</p>
+        <p className="text-center py-8 text-xs text-text-tertiary">
+          {q ? `Ningún cierre coincide con "${q}".` : t.vacio(filtroActivo !== '')}
+        </p>
       )}
 
       {!cargando &&

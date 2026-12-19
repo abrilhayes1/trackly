@@ -128,17 +128,10 @@ const rutasLeads = {
   },
   'GET /api/leads/buscar': (c, q) => {
     exigirEquipo(c)
-    const t = (q.get('q') || '').trim().toLowerCase()
+    const t = (q.get('q') || '').trim()
     if (t.length < 2) return []
-    const digitos = t.replace(/\D/g, '')
     return db.leads
-      .filter(
-        (l) =>
-          l.tenant_id === c.tenant &&
-          (l.nombre.toLowerCase().includes(t) ||
-            emailsDe(l).some((e) => e.includes(t)) ||
-            (digitos.length >= 3 && claveTelefono(l.telefono).includes(digitos))),
-      )
+      .filter((l) => l.tenant_id === c.tenant && coincideBusqueda(l, t))
       .slice(0, 30)
       .map(conAsesor)
   },
@@ -267,6 +260,17 @@ const rutasLeads = {
   },
 }
 
+// el mismo criterio del buscador del servidor real: nombre, teléfono o email
+function coincideBusqueda(l, texto) {
+  const t = texto.trim().toLowerCase()
+  const digitos = t.replace(/\D/g, '')
+  return (
+    (l.nombre || '').toLowerCase().includes(t) ||
+    emailsDe(l).some((e) => e.includes(t)) ||
+    (digitos.length >= 3 && claveTelefono(l.telefono).includes(digitos))
+  )
+}
+
 // ---------- cierres ----------
 const rutasCierres = {
   'GET /api/cierres': (c, q) => {
@@ -278,6 +282,8 @@ const rutasCierres = {
     // el asesor ve los suyos; el líder, todo el equipo
     lista = lista.filter((x) => c.lider || lead(x)?.asesor_id === c.uid)
     if (q.get('asesor')) lista = lista.filter((x) => lead(x)?.asesor_id === q.get('asesor'))
+    const busca = (q.get('q') || '').trim()
+    if (busca.length >= 2) lista = lista.filter((x) => lead(x) && coincideBusqueda(lead(x), busca))
     lista = lista
       .sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1))
       .map((x) => ({ ...x, lead: conAsesor(lead(x)), cerrador: x.cerrado_por ? { nombre: nombreDe(x.cerrado_por) } : null }))

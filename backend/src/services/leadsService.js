@@ -2,6 +2,7 @@
 // recibe datos, devuelve datos y, si algo está mal, lanza un ErrorHttp.
 const { ErrorHttp, lanzarSiError } = require('../lib/errores');
 const { ETIQUETA_INTERES, construirEntradasHistorial } = require('../lib/historial');
+const { filtrosBusqueda } = require('../lib/busqueda');
 
 const INTERES_VALIDOS = Object.keys(ETIQUETA_INTERES);
 // el estado no se edita directo: cambia solo al cerrar, reclamar o reactivar (cada uno con su historial)
@@ -94,31 +95,15 @@ async function importar(supabase, body) {
 
 // buscador global: nombre, teléfono o email, en todo el equipo (la RLS limita al tenant)
 async function buscar(supabase, consulta) {
-  const q = String(consulta || '').trim();
-
-  // sacamos comillas, barras y comodines para que no rompan el filtro
-  const texto = q.replace(/["\\%*]/g, '').trim();
-
-  if (texto.length < 2) {
+  const filtros = filtrosBusqueda(consulta);
+  if (!filtros) {
     return [];
-  }
-
-  const filtros = [`nombre.ilike."%${texto}%"`, `email.ilike."%${texto}%"`, `telefono.ilike."%${texto}%"`];
-  // si escribió un email completo, lo buscamos también entre los otros emails de cada contacto
-  if (/^[^\s,(){}]+@[^\s,(){}]+$/.test(texto)) {
-    filtros.push(`emails_extra.cs.{${texto.toLowerCase()}}`);
-  }
-
-  // si escribió un teléfono con espacios o guiones, probamos también solo con los números
-  const digitos = texto.replace(/\D/g, '');
-  if (digitos.length >= 3 && digitos !== texto) {
-    filtros.push(`telefono.ilike."%${digitos}%"`);
   }
 
   const { data, error } = await supabase
     .from('leads')
     .select('*, asesor:profiles!asesor_id(nombre)')
-    .or(filtros.join(','))
+    .or(filtros)
     .order('fecha_ingreso', { ascending: false })
     .limit(30);
 

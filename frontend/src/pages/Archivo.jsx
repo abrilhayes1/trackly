@@ -5,6 +5,9 @@ import { colorPorInteres, sinCategoria, etiquetaInteres } from '../lib/interes'
 import { textoArchivo, ordenarArchivo, claveInteres } from '../lib/archivo'
 import { useConfigEquipo, useTerminos } from '../lib/configEquipo'
 
+// texto para el buscador: nombre, teléfono y emails
+const textoDe = (l) => [l.nombre, l.telefono, l.email, ...(l.emails_extra || [])].filter(Boolean).join(' ').toLowerCase()
+
 function primerNombre(nombre) {
   return (nombre || '').split(' ')[0]
 }
@@ -67,6 +70,7 @@ export default function Archivo({ userId, rol, onAbrirLead, cambios, onCambio })
   const [pestana, setPestana] = useState('vencido')
   const [filtroInteres, setFiltroInteres] = useState('')
   const [filtroAsesor, setFiltroAsesor] = useState('')
+  const [busqueda, setBusqueda] = useState('')
   const [confirmando, setConfirmando] = useState(null)
   const [tomando, setTomando] = useState(null)
   const [mensaje, setMensaje] = useState(null)
@@ -116,8 +120,12 @@ export default function Archivo({ userId, rol, onAbrirLead, cambios, onCambio })
   const interesActivo = niveles.includes(filtroInteres) ? filtroInteres : ''
   const asesorActivo = duenios.some((d) => d.id === filtroAsesor) ? filtroAsesor : ''
 
+  const buscado = busqueda.trim().toLowerCase()
   const visibles = dePestana.filter(
-    (l) => (!interesActivo || claveInteres(l) === interesActivo) && (!asesorActivo || l.asesor_id === asesorActivo),
+    (l) =>
+      (!interesActivo || claveInteres(l) === interesActivo) &&
+      (!asesorActivo || l.asesor_id === asesorActivo) &&
+      (!buscado || textoDe(l).includes(buscado)),
   )
 
   function cambiarPestana(nueva) {
@@ -150,9 +158,18 @@ export default function Archivo({ userId, rol, onAbrirLead, cambios, onCambio })
 
   return (
     <div className="p-5">
-      <h1 className="text-base font-semibold tracking-tight text-text-primary mb-[3px]">
-        {esLider ? 'Archivo del equipo' : `Archivo de ${terminos.varios}`}
-      </h1>
+      <div className="flex items-center justify-between gap-3 mb-[3px]">
+        <h1 className="text-base font-semibold tracking-tight text-text-primary">
+          {esLider ? 'Archivo del equipo' : `Archivo de ${terminos.varios}`}
+        </h1>
+        <input
+          value={busqueda}
+          onChange={(e) => setBusqueda(e.target.value)}
+          placeholder="Buscar por nombre, teléfono o email..."
+          aria-label="Buscar"
+          className="w-64 text-xs px-3 py-1.5 rounded-md border border-border-secondary bg-bg-secondary text-text-primary focus:outline-none focus:border-accent focus:bg-bg-primary"
+        />
+      </div>
       <p className="text-xs text-text-secondary mb-4">
         {esLider
           ? `${terminos.Varios} vencidos y archivados del equipo · filtrá por asesor`
@@ -210,7 +227,9 @@ export default function Archivo({ userId, rol, onAbrirLead, cambios, onCambio })
       {!cargando && !error && dePestana.length === 0 && <p className="text-center py-8 text-xs text-text-tertiary">{textos.vacio}</p>}
 
       {!cargando && !error && dePestana.length > 0 && visibles.length === 0 && (
-        <p className="text-center py-8 text-xs text-text-tertiary">Nada para este filtro.</p>
+        <p className="text-center py-8 text-xs text-text-tertiary">
+          {buscado ? `Ningún ${terminos.uno} de esta pestaña coincide con "${busqueda.trim()}".` : 'Nada para este filtro.'}
+        </p>
       )}
 
       {!cargando &&

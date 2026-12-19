@@ -7,6 +7,7 @@ import { apiFetch } from '../lib/api'
 import Texto from '../components/Texto'
 import FilaLead from '../components/FilaLead'
 import Encabezado from '../components/Encabezado'
+import Buscador from '../components/Buscador'
 import { Aviso } from '../components/Formulario'
 
 export default function Archivo() {
@@ -14,6 +15,7 @@ export default function Archivo() {
   const [leads, setLeads] = useState(null)
   const [error, setError] = useState(null)
   const [cargando, setCargando] = useState(false)
+  const [busqueda, setBusqueda] = useState('')
 
   const cargar = useCallback(() => {
     setCargando(true)
@@ -27,8 +29,12 @@ export default function Archivo() {
   }, [])
   useEffect(cargar, [cargar])
 
-  const vencidos = (leads || []).filter((l) => l.estado === 'vencido')
-  const archivados = (leads || []).filter((l) => l.estado === 'archivo')
+  // el buscador filtra lo que ya está cargado: nombre, teléfono o email
+  const buscado = busqueda.trim().toLowerCase()
+  const coincide = (l) =>
+    !buscado || [l.nombre, l.telefono, l.email, ...(l.emails_extra || [])].filter(Boolean).join(' ').toLowerCase().includes(buscado)
+  const vencidos = (leads || []).filter((l) => l.estado === 'vencido' && coincide(l))
+  const archivados = (leads || []).filter((l) => l.estado === 'archivo' && coincide(l))
   const seccion = (titulo, lista, punto, vacio) => (
     <View style={{ marginTop: 20 }}>
       <Texto peso="semi" tamano={13} color={c.texto2} style={{ letterSpacing: 0.6, textTransform: 'uppercase', marginBottom: 10 }}>
@@ -36,7 +42,7 @@ export default function Archivo() {
       </Texto>
       {lista.length === 0 && (
         <Texto tamano={14} color={c.texto3}>
-          {vacio}
+          {buscado ? 'Nadie coincide con la búsqueda.' : vacio}
         </Texto>
       )}
       {lista.map((l) => (
@@ -51,7 +57,9 @@ export default function Archivo() {
       <ScrollView
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 32 }}
         refreshControl={<RefreshControl refreshing={cargando} onRefresh={cargar} tintColor={c.acento} colors={[c.acento]} />}
+        keyboardShouldPersistTaps="handled"
       >
+        <Buscador valor={busqueda} onCambio={setBusqueda} style={{ marginTop: 4 }} />
         <Aviso texto={error} />
         {leads && (
           <>
