@@ -1,5 +1,5 @@
 // Login (RF41): las mismas cuentas que la web, con email y contraseña.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Image, KeyboardAvoidingView, Platform, ScrollView, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { supabase } from '../lib/supabase'
@@ -7,6 +7,25 @@ import { LETRA, useTema } from '../lib/tema'
 import Texto from '../components/Texto'
 import Presionable from '../components/Presionable'
 import Icono from '../components/Icono'
+import Svg, { Path } from 'react-native-svg'
+import { completarDesde, ingresarConGoogle } from '../lib/google'
+
+function LogoGoogle() {
+  return (
+    <Svg width={18} height={18} viewBox="0 0 18 18">
+      <Path
+        fill="#4285F4"
+        d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 01-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"
+      />
+      <Path
+        fill="#34A853"
+        d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.02-3.7H.96v2.34A9 9 0 009 18z"
+      />
+      <Path fill="#FBBC05" d="M3.98 10.72a5.4 5.4 0 010-3.44V4.94H.96a9 9 0 000 8.12l3.02-2.34z" />
+      <Path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 00.96 4.94l3.02 2.34C4.68 5.16 6.66 3.58 9 3.58z" />
+    </Svg>
+  )
+}
 
 const WEB = 'https://trackly-six-delta.vercel.app'
 
@@ -19,6 +38,25 @@ export default function Login() {
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState(null)
   const [aviso, setAviso] = useState(null)
+  const [conGoogle, setConGoogle] = useState(false)
+
+  // versión web de la app: al volver de Google, la sesión viene en la dirección de esta misma página
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !/access_token|code=|error/.test(window.location.href)) return
+    completarDesde(window.location.href).then(({ error }) => {
+      window.history.replaceState(null, '', window.location.pathname)
+      if (error) setError(error)
+    })
+  }, [])
+
+  async function google() {
+    setError(null)
+    setAviso(null)
+    setConGoogle(true)
+    const { error } = await ingresarConGoogle()
+    setConGoogle(false)
+    if (error) setError(error)
+  }
 
   async function ingresar() {
     setError(null)
@@ -148,6 +186,36 @@ export default function Login() {
         >
           <Texto peso="semi" tamano={16} color="#fff">
             {enviando ? 'Ingresando...' : 'Ingresar'}
+          </Texto>
+        </Presionable>
+
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 16 }}>
+          <View style={{ flex: 1, height: 1, backgroundColor: c.borde }} />
+          <Texto tamano={12} color={c.texto3}>
+            o
+          </Texto>
+          <View style={{ flex: 1, height: 1, backgroundColor: c.borde }} />
+        </View>
+
+        <Presionable
+          onPress={google}
+          disabled={conGoogle}
+          accessibilityLabel="Continuar con Google"
+          style={{
+            flexDirection: 'row',
+            gap: 10,
+            backgroundColor: c.fondo,
+            borderColor: c.borde2,
+            borderWidth: 1,
+            borderRadius: 12,
+            height: 52,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <LogoGoogle />
+          <Texto peso="semi" tamano={15} color={c.texto}>
+            {conGoogle ? 'Abriendo Google...' : 'Continuar con Google'}
           </Texto>
         </Presionable>
         <Texto tamano={12} color={c.texto3} style={{ textAlign: 'center', marginTop: 16, marginBottom: 8 }}>

@@ -9,7 +9,7 @@ Tiene toda la funcionalidad de la web menos Estadísticas y Reportes, que quedan
 
 ## Pantallas
 
-- `src/app/login.js`: ingreso con email y contraseña.
+- `src/app/login.js`: ingreso con email y contraseña, o con Google (`src/lib/google.js`).
 - `src/app/(tabs)/`: pestañas **Mis leads** (`index.js`), **Alertas** (`alertas.js`), **Agenda** (`agenda.js`) y **Más** (`mas.js`).
 - `src/app/lead/[id].js`: tarjeta del contacto (contactar con plantillas, interés, seguimiento, recordatorios, emails, historial, cierre, reclamar, charlas).
 - `src/app/archivo.js`, `src/app/cerrados/[tipo].js`: Archivo, Casos exitosos y Cerrados perdidos.
@@ -44,6 +44,15 @@ emulador de Android Studio.
    - **En el celular:** escanear el QR con Expo Go (Android) o con la cámara (iPhone).
    - **En el emulador de Android Studio:** prender un emulador (Device Manager) y apretar `a`.
    - **En el navegador:** apretar `w` y achicar la ventana al tamaño de un celular.
+
+## Ingreso con Google
+
+Usa el mismo proveedor de Google que la web (activado en Supabase). La app abre Google en el navegador
+del celular y Google vuelve a la app con la sesión. Para que Supabase acepte esa vuelta, en
+**Supabase → Authentication → URL Configuration → Redirect URLs** tienen que estar:
+
+- `trackly://**` (la app instalada, por ejemplo desde el APK)
+- `exp://**` (la app abierta con Expo Go)
 
 ## Generar el APK (Android)
 
@@ -87,4 +96,4 @@ No funciona abriendo el archivo con doble clic porque la app navega cambiando la
 
 ## Pendiente
 
-Notificaciones push, ingreso con Google, importar desde Excel y cierre de sesión por inactividad.
+Notificaciones push, importar desde Excel y cierre de sesión por inactividad.
