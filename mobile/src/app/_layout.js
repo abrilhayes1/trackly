@@ -6,7 +6,7 @@ import { Stack } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
 import { useFonts, Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter'
-import { SafeAreaProvider } from 'react-native-safe-area-context'
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { CLARO, OSCURO, TemaContext, useTema } from '../lib/tema'
 import { SesionProvider, useSesion } from '../lib/sesion'
 
@@ -15,6 +15,8 @@ SplashScreen.preventAutoHideAsync()
 function Navegacion() {
   const { sesion } = useSesion()
   const { c: tema } = useTema()
+  // espacio para la barra de navegación del celular (Android dibuja la app por debajo de ella)
+  const abajo = useSafeAreaInsets().bottom
   const listo = sesion !== undefined
 
   useEffect(() => {
@@ -29,13 +31,14 @@ function Navegacion() {
     )
   }
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: tema.fondo2 } }}>
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: tema.fondo2, paddingBottom: abajo } }}>
       <Stack.Protected guard={!sesion}>
         <Stack.Screen name="login" />
       </Stack.Protected>
       <Stack.Protected guard={!!sesion}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="lead/[id]" />
+        {/* las pestañas y la tarjeta del lead ya dejan ese espacio por su cuenta */}
+        <Stack.Screen name="(tabs)" options={{ contentStyle: { backgroundColor: tema.fondo2 } }} />
+        <Stack.Screen name="lead/[id]" options={{ contentStyle: { backgroundColor: tema.fondo2 } }} />
         <Stack.Screen name="perfil" />
         <Stack.Screen name="archivo" />
         <Stack.Screen name="cerrados/[tipo]" />
