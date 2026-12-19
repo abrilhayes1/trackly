@@ -90,7 +90,7 @@ export default function Login() {
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.fondo2 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.fondo2 }} behavior={Platform.OS === 'web' ? undefined : 'padding'}>
       <ScrollView contentContainerStyle={{ flexGrow: 1, padding: 24, paddingTop: arriba + 56 }} keyboardShouldPersistTaps="handled">
         <Image
           source={oscuro ? require('../../assets/images/trackly-logo-oscuro.png') : require('../../assets/images/trackly-logo.png')}

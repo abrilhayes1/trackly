@@ -49,7 +49,7 @@ export default function Hoja({ visible, onCerrar, titulo, subtitulo, children, p
         <Pressable style={{ flex: 1 }} onPress={cerrar} accessibilityLabel="Cerrar" />
       </Animated.View>
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'web' ? undefined : 'padding'}
         style={{ position: 'absolute', left: 0, right: 0, bottom: 0, maxHeight: '92%' }}
       >
         <Animated.View
