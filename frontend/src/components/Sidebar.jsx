@@ -136,75 +136,78 @@ export default function Sidebar({ email, perfil, vista, onNavegar, onCerrarSesio
         <span className="block text-[10px] text-text-secondary mt-0.5">{perfil?.tenants?.nombre || 'Tu equipo'}</span>
       </div>
 
-      <Seccion>Principal</Seccion>
-      <Item
-        icono={iconos.leads}
-        label={`Mis ${varios}`}
-        habilitado
-        activo={vista === 'leads'}
-        onClick={() => onNavegar('leads')}
-        contador={c.leads}
-      />
-      <Item
-        icono={iconos.alertas}
-        label="Alertas de hoy"
-        habilitado
-        activo={vista === 'alertas'}
-        onClick={() => onNavegar('alertas')}
-        contador={c.alertas}
-      />
-      <Item
-        icono={iconos.agenda}
-        label="Agenda"
-        habilitado
-        activo={vista === 'agenda'}
-        onClick={() => onNavegar('agenda')}
-        contador={c.agenda}
-      />
-
-      <Seccion>Vistas</Seccion>
-      {/* el equipo elige en el onboarding o en Configuración si usa eventos */}
-      {config?.eventos_habilitado && (
+      {/* data-tour: lo que señalan los tutoriales (lib/tutoriales.js) */}
+      <div data-tour="menu">
+        <Seccion>Principal</Seccion>
         <Item
-          icono={iconos.charlas}
-          label={nombreEventos(config.termino_evento)}
+          icono={iconos.leads}
+          label={`Mis ${varios}`}
           habilitado
-          activo={vista === 'charlas'}
-          onClick={() => onNavegar('charlas')}
-          contador={c.charlas}
-          color="violeta"
+          activo={vista === 'leads'}
+          onClick={() => onNavegar('leads')}
+          contador={c.leads}
         />
-      )}
-      <Item
-        icono={iconos.archivo}
-        label="Archivo"
-        habilitado
-        activo={vista === 'archivo'}
-        onClick={() => onNavegar('archivo')}
-        contador={c.archivo}
-        color="gris"
-      />
-      <Item
-        icono={iconos.exitosos}
-        label="Casos exitosos"
-        habilitado
-        activo={vista === 'exitosos'}
-        onClick={() => onNavegar('exitosos')}
-        contador={c.exitosos}
-        color="verde"
-      />
-      <Item
-        icono={iconos.perdidos}
-        label="Cerrados perdidos"
-        habilitado
-        activo={vista === 'perdidos'}
-        onClick={() => onNavegar('perdidos')}
-        contador={c.perdidos}
-      />
-      <Item icono={iconos.stats} label="Estadísticas" habilitado activo={vista === 'stats'} onClick={() => onNavegar('stats')} />
+        <Item
+          icono={iconos.alertas}
+          label="Alertas de hoy"
+          habilitado
+          activo={vista === 'alertas'}
+          onClick={() => onNavegar('alertas')}
+          contador={c.alertas}
+        />
+        <Item
+          icono={iconos.agenda}
+          label="Agenda"
+          habilitado
+          activo={vista === 'agenda'}
+          onClick={() => onNavegar('agenda')}
+          contador={c.agenda}
+        />
+
+        <Seccion>Vistas</Seccion>
+        {/* el equipo elige en el onboarding o en Configuración si usa eventos */}
+        {config?.eventos_habilitado && (
+          <Item
+            icono={iconos.charlas}
+            label={nombreEventos(config.termino_evento)}
+            habilitado
+            activo={vista === 'charlas'}
+            onClick={() => onNavegar('charlas')}
+            contador={c.charlas}
+            color="violeta"
+          />
+        )}
+        <Item
+          icono={iconos.archivo}
+          label="Archivo"
+          habilitado
+          activo={vista === 'archivo'}
+          onClick={() => onNavegar('archivo')}
+          contador={c.archivo}
+          color="gris"
+        />
+        <Item
+          icono={iconos.exitosos}
+          label="Casos exitosos"
+          habilitado
+          activo={vista === 'exitosos'}
+          onClick={() => onNavegar('exitosos')}
+          contador={c.exitosos}
+          color="verde"
+        />
+        <Item
+          icono={iconos.perdidos}
+          label="Cerrados perdidos"
+          habilitado
+          activo={vista === 'perdidos'}
+          onClick={() => onNavegar('perdidos')}
+          contador={c.perdidos}
+        />
+        <Item icono={iconos.stats} label="Estadísticas" habilitado activo={vista === 'stats'} onClick={() => onNavegar('stats')} />
+      </div>
 
       {perfil?.rol === 'lider' && (
-        <>
+        <div data-tour="menu-equipo">
           <Seccion>Equipo</Seccion>
           <Item
             icono={iconos.equipo}
@@ -216,11 +219,12 @@ export default function Sidebar({ email, perfil, vista, onNavegar, onCerrarSesio
             color="azul"
           />
           <Item icono={iconos.config} label="Configuración" habilitado activo={vista === 'config'} onClick={() => onNavegar('config')} />
-        </>
+        </div>
       )}
 
       <div className="mt-auto px-4 pt-3.5 border-t border-border-tertiary">
         <button
+          data-tour="menu-perfil"
           onClick={() => onNavegar('perfil')}
           title="Ver mi perfil"
           className={`w-full flex items-center gap-[9px] text-left rounded-md -mx-1.5 px-1.5 py-1 hover:bg-bg-tertiary ${

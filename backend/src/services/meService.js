@@ -131,4 +131,31 @@ async function quitarFoto(supabase, user) {
   return buscarPerfil(supabase, user);
 }
 
-module.exports = { perfil, cambiarNombre, cambiarFoto, quitarFoto, aceptarInvitacion, rechazarInvitacion };
+// Tutoriales de la web (20_tutoriales.sql): marcar uno como visto o volver a verlos todos.
+// Devuelven la lista de tutoriales vistos.
+async function marcarTutorial(supabase, body) {
+  const clave = typeof body?.clave === 'string' ? body.clave : '';
+  if (!/^[a-z_]{1,40}$/.test(clave)) {
+    throw new ErrorHttp(400, 'El tutorial no es válido');
+  }
+  const { data, error } = await supabase.rpc('marcar_tutorial_visto', { p_clave: clave });
+  lanzarErrorDeBase(error);
+  return { tutoriales_vistos: data };
+}
+
+async function reiniciarTutoriales(supabase) {
+  const { data, error } = await supabase.rpc('reiniciar_tutoriales');
+  lanzarErrorDeBase(error);
+  return { tutoriales_vistos: data };
+}
+
+module.exports = {
+  perfil,
+  cambiarNombre,
+  cambiarFoto,
+  quitarFoto,
+  aceptarInvitacion,
+  rechazarInvitacion,
+  marcarTutorial,
+  reiniciarTutoriales,
+};

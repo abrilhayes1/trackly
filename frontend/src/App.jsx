@@ -15,6 +15,10 @@ const Charlas = lazy(() => import('./pages/Charlas'))
 const Estadisticas = lazy(() => import('./pages/Estadisticas'))
 const Perfil = lazy(() => import('./pages/Perfil'))
 const Landing = lazy(() => import('./pages/Landing'))
+// los recorridos guiados se descargan aparte (no van en el prototipo de la tesis, salvo para probarlos
+// con VITE_TUTORIALES_EN_DEMO=1)
+const Tutoriales = lazy(() => import('./components/Tutoriales'))
+const CON_TUTORIALES = import.meta.env.MODE !== 'demo' || import.meta.env.VITE_TUTORIALES_EN_DEMO === '1'
 import Login from './pages/Login'
 
 import CambioContrasena from './components/CambioContrasena'
@@ -31,6 +35,7 @@ import { armarDireccion, esRespuestaDeSupabase, leerDireccion } from './lib/nave
 import { fechaLocal } from './lib/agenda'
 import Logo from './components/Logo'
 import { AvisoInvitaciones, CuentaDesactivada } from './components/Invitaciones'
+import { guardarEnNavegador, unirVistos, vistosEnNavegador } from './lib/tutoriales'
 
 // quien ya entró alguna vez desde este navegador va directo al login; el resto ve antes la landing
 const YA_INGRESO = 'trackly-ya-ingreso'
@@ -263,6 +268,30 @@ function App() {
     return vigilarActividad(cerrarPorInactividad)
   }, [userId, cerrarPorInactividad])
 
+  // tutoriales ya vistos: los del perfil (20_tutoriales.sql) más los guardados en este navegador,
+  // así funciona aunque la base todavía no tenga la columna
+  // (lo del navegador se lee en cada render; marcados solo sirve para volver a dibujar al cambiarlo)
+  const [, setMarcados] = useState(0)
+  const tutorialesVistos = unirVistos(perfil?.tutoriales_vistos, userId ? vistosEnNavegador(userId) : [])
+
+  function marcarTutorial(clave) {
+    const nuevos = unirVistos(tutorialesVistos, [clave])
+    guardarEnNavegador(userId, nuevos)
+    setMarcados((n) => n + 1)
+    apiFetch('/api/me/tutoriales', { method: 'POST', body: JSON.stringify({ clave }) })
+      .then((r) => setPerfil((p) => (p ? { ...p, tutoriales_vistos: r.tutoriales_vistos } : p)))
+      .catch(() => {})
+  }
+
+  // desde Mi perfil: se borran los vistos y arranca el de Mis leads
+  async function verTutoriales() {
+    await apiFetch('/api/me/tutoriales', { method: 'DELETE' }).catch(() => {})
+    guardarEnNavegador(userId, [])
+    setMarcados((n) => n + 1)
+    setPerfil((p) => (p ? { ...p, tutoriales_vistos: [] } : p))
+    navegar('leads')
+  }
+
   // al cambiar de pantalla se limpia la búsqueda, para no quedar viendo resultados viejos
   function navegar(nuevaVista) {
     setVista(nuevaVista)
@@ -399,7 +428,13 @@ function App() {
                 )}
 
                 {!buscando && vista === 'perfil' && perfil && (
-                  <Perfil perfil={perfil} usuario={sesion.user} cambios={cambios} onPerfilCambiado={setPerfil} />
+                  <Perfil
+                    perfil={perfil}
+                    usuario={sesion.user}
+                    cambios={cambios}
+                    onPerfilCambiado={setPerfil}
+                    onVerTutoriales={CON_TUTORIALES ? verTutoriales : undefined}
+                  />
                 )}
 
                 {!buscando && vista === 'stats' && <Estadisticas userId={userId} rol={perfil?.rol} cambios={cambios} />}
@@ -446,6 +481,18 @@ function App() {
                 <MisLeads key={visitasLeads} rol={perfil?.rol} onAbrirLead={abrirLead} onCambio={() => setCambios((n) => n + 1)} />
               </div>
             </main>
+
+            {CON_TUTORIALES && tieneEquipo && (
+              <Suspense fallback={null}>
+                <Tutoriales
+                  vista={vista}
+                  rol={perfil?.rol}
+                  vistos={tutorialesVistos}
+                  listo={lista.listo && configLista && !leadAbierto && !buscando}
+                  onVisto={marcarTutorial}
+                />
+              </Suspense>
+            )}
 
             {leadAbierto && (
               <DetalleLead

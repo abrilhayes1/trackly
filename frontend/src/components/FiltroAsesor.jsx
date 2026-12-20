@@ -19,7 +19,7 @@ function Chip({ activo, onClick, children, conAvatar = false }) {
 export default function FiltroAsesor({ asesor, onElegir, miembros, userId }) {
   const otros = miembros.filter((m) => m.id !== userId)
   return (
-    <div className="flex flex-wrap items-center gap-[5px] mb-4">
+    <div data-tour="filtro-asesor" className="flex flex-wrap items-center gap-[5px] mb-4">
       <Chip activo={asesor === TODO_EL_EQUIPO} onClick={() => onElegir(TODO_EL_EQUIPO)}>
         Todo el equipo
       </Chip>

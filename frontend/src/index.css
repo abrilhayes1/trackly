@@ -197,3 +197,85 @@ button:not(:disabled):active {
   --color-avatar-bg: #1e3248;
   --color-avatar-text: #a8cdf3;
 }
+
+/* Tutoriales (driver.js): el globo con los colores y la letra de Trackly, en modo claro y oscuro */
+.driver-popover.tutorial-trackly {
+  font-family: inherit;
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border-tertiary);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  max-width: 320px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+.tutorial-trackly .driver-popover-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  padding-right: 18px;
+}
+.tutorial-trackly .driver-popover-description {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+}
+.tutorial-trackly .driver-popover-close-btn {
+  color: var(--color-text-tertiary);
+}
+.tutorial-trackly .driver-popover-close-btn:hover,
+.tutorial-trackly .driver-popover-close-btn:focus-visible {
+  color: var(--color-text-primary);
+}
+.tutorial-trackly .driver-popover-progress-text {
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+}
+.tutorial-trackly .driver-popover-footer-btn {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 6px;
+  color: var(--color-text-secondary);
+  background-color: var(--color-bg-primary);
+  border: 1px solid var(--color-border-secondary);
+  text-shadow: none;
+}
+.tutorial-trackly .driver-popover-footer-btn:hover,
+.tutorial-trackly .driver-popover-footer-btn:focus-visible {
+  background-color: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+}
+.tutorial-trackly .driver-popover-next-btn {
+  color: #fff;
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+.tutorial-trackly .driver-popover-next-btn:hover,
+.tutorial-trackly .driver-popover-next-btn:focus-visible {
+  color: #fff;
+  background-color: var(--color-accent-dark);
+}
+.tutorial-trackly .driver-popover-arrow {
+  border-color: var(--color-bg-primary);
+}
+.tutorial-trackly .driver-popover-arrow-side-left {
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+  border-right-color: transparent;
+}
+.tutorial-trackly .driver-popover-arrow-side-right {
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+  border-left-color: transparent;
+}
+.tutorial-trackly .driver-popover-arrow-side-top {
+  border-bottom-color: transparent;
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+.tutorial-trackly .driver-popover-arrow-side-bottom {
+  border-top-color: transparent;
+  border-left-color: transparent;
+  border-right-color: transparent;
+}

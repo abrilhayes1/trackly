@@ -114,6 +114,7 @@ export default function CasosCerrados({ tipo, rol, onAbrirLead, cambios }) {
       <div className="flex items-center justify-between gap-3 mb-[3px]">
         <h1 className="text-base font-semibold tracking-tight text-text-primary">{esLider ? t.tituloLider : t.titulo}</h1>
         <input
+          data-tour="buscar-cierres"
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
           placeholder="Buscar por nombre, teléfono o email..."

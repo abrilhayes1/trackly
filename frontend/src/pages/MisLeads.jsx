@@ -179,6 +179,7 @@ export default function MisLeads({ rol, onAbrirLead, onCambio }) {
               <p className="text-xs text-text-secondary">{subtitulo}</p>
             </div>
             <button
+              data-tour="importar"
               onClick={() => setImportando(true)}
               className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md border border-border-secondary bg-bg-primary text-text-secondary hover:text-text-primary"
             >
@@ -209,7 +210,7 @@ export default function MisLeads({ rol, onAbrirLead, onCambio }) {
                 </div>
               )}
 
-              <div className="grid grid-cols-4 gap-2 mb-5">
+              <div data-tour="tarjetas" className="grid grid-cols-4 gap-2 mb-5">
                 {tarjetas.map(({ clave, label, color }) => (
                   <button
                     key={clave}
@@ -254,6 +255,7 @@ export default function MisLeads({ rol, onAbrirLead, onCambio }) {
       )}
 
       <button
+        data-tour="lead-nuevo"
         onClick={() => setModalAbierto(true)}
         title={`Agregar ${uno}`}
         className="fixed bottom-6 right-6 w-13 h-13 rounded-full bg-accent hover:bg-accent-dark text-white flex items-center justify-center z-40 transition-transform hover:-translate-y-0.5"

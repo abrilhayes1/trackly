@@ -37,6 +37,7 @@ export default function Topbar({ busqueda, onBuscar }) {
           <path d="M9 9l3 3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
         </svg>
         <input
+          data-tour="buscador"
           value={busqueda}
           onChange={(e) => onBuscar(e.target.value)}
           onKeyDown={(e) => {

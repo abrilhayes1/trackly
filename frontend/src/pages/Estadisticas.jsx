@@ -96,6 +96,7 @@ export default function Estadisticas({ userId, rol, cambios }) {
         ].map(([v, t]) => (
           <button
             key={v}
+            data-tour={v === 'reportes' ? 'reportes' : undefined}
             onClick={() => setPestana(v)}
             className={`text-xs px-3.5 py-2 -mb-px border-b-2 ${
               pestana === v

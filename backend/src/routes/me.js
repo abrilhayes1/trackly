@@ -18,5 +18,8 @@ const limiteFotos = limitarPedidos({ maximo: 10, mensaje: 'Subiste muchas fotos 
 
 router.put('/foto', limiteFotos, requireAuth, imagen, me.cambiarFoto);
 router.delete('/foto', requireAuth, me.quitarFoto);
+// tutoriales de la web: marcar uno como visto y volver a verlos todos
+router.post('/tutoriales', requireAuth, me.marcarTutorial);
+router.delete('/tutoriales', requireAuth, me.reiniciarTutoriales);
 
 module.exports = router;

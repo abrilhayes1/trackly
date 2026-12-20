@@ -39,9 +39,9 @@ const TEMAS = [
 const campo =
   'w-full text-sm px-3 py-2 rounded-md border border-border-secondary bg-bg-secondary text-text-primary focus:outline-none focus:border-accent focus:bg-bg-primary'
 
-function Tarjeta({ titulo, sub, children }) {
+function Tarjeta({ titulo, sub, children, tour }) {
   return (
-    <section className="bg-bg-primary border border-border-tertiary rounded-(--radius-lg) px-5 py-4 mb-3">
+    <section data-tour={tour} className="bg-bg-primary border border-border-tertiary rounded-(--radius-lg) px-5 py-4 mb-3">
       <h2 className="text-sm font-semibold text-text-primary">{titulo}</h2>
       {sub && <p className="text-[11px] text-text-secondary mt-0.5">{sub}</p>}
       <div className="mt-3">{children}</div>
@@ -65,7 +65,7 @@ function Aviso({ aviso }) {
   return <p className={`text-xs border rounded-md px-3 py-2 mt-3 ${clases}`}>{aviso.texto}</p>
 }
 
-export default function Perfil({ perfil, usuario, cambios, onPerfilCambiado }) {
+export default function Perfil({ perfil, usuario, cambios, onPerfilCambiado, onVerTutoriales }) {
   const { varios, Varios } = useTerminos()
   const { leads, listo } = useLeadsEquipo()
   const [cerrados, setCerrados] = useState(null)
@@ -170,7 +170,7 @@ export default function Perfil({ perfil, usuario, cambios, onPerfilCambiado }) {
       <h1 className="text-base font-semibold tracking-tight text-text-primary mb-5">Mi perfil</h1>
 
       {/* encabezado: quién sos */}
-      <section className="bg-bg-primary border border-border-tertiary rounded-(--radius-lg) px-5 py-5 mb-3">
+      <section data-tour="perfil-datos" className="bg-bg-primary border border-border-tertiary rounded-(--radius-lg) px-5 py-5 mb-3">
         <div className="flex items-center gap-5">
           <div className="relative">
             <Avatar nombre={perfil.nombre} foto={foto} tamano="w-[84px] h-[84px] text-[26px]" />
@@ -266,7 +266,7 @@ export default function Perfil({ perfil, usuario, cambios, onPerfilCambiado }) {
         <PlantillasEditor rol={perfil.rol} userId={usuario.id} />
       </Tarjeta>
 
-      <Tarjeta titulo="Preferencias">
+      <Tarjeta titulo="Preferencias" tour="perfil-preferencias">
         <div className="text-[11px] font-medium text-text-secondary mb-1.5">Apariencia</div>
         <div className="inline-flex p-0.5 rounded-md bg-bg-tertiary">
           {TEMAS.map((t) => (
@@ -408,6 +408,18 @@ export default function Perfil({ perfil, usuario, cambios, onPerfilCambiado }) {
           </div>
         </div>
       </Tarjeta>
+
+      {onVerTutoriales && (
+        <Tarjeta
+          titulo="Tutoriales"
+          sub="Los recorridos guiados que aparecen la primera vez que entrás a cada pantalla"
+          tour="perfil-tutoriales"
+        >
+          <button onClick={onVerTutoriales} className={boton}>
+            Volver a ver los tutoriales
+          </button>
+        </Tarjeta>
+      )}
     </div>
   )
 }

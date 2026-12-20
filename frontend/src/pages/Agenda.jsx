@@ -316,6 +316,7 @@ export default function Agenda({ userId, rol, onAbrirLead, onCambioLead, cambios
           </p>
         </div>
         <button
+          data-tour="nuevo-recordatorio"
           onClick={() => setModal({ fecha: cursor > hoy && vista === 'dias' ? cursor : hoy })}
           className="text-xs font-medium px-3 py-2 rounded-md bg-accent text-white hover:bg-accent-dark"
         >

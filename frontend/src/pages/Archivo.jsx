@@ -176,7 +176,7 @@ export default function Archivo({ userId, rol, onAbrirLead, cambios, onCambio })
           : 'Cualquier asesor puede reclamar un vencido o reactivar un archivado'}
       </p>
 
-      <div className="flex gap-[5px] border-b border-border-tertiary mb-4">
+      <div data-tour="archivo-pestanas" className="flex gap-[5px] border-b border-border-tertiary mb-4">
         <Pestana activa={pestana === 'vencido'} onClick={() => cambiarPestana('vencido')} cantidad={cantidad.vencido}>
           Vencidos
         </Pestana>
