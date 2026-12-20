@@ -175,6 +175,24 @@ function definiciones({ uno, varios }) {
         titulo: 'Archivo',
         texto: `Los vencidos son ${varios} que pasaron el plazo sin contacto: cualquiera del equipo los puede reclamar. Si nadie los reclama, pasan a Archivados, desde donde se reactivan.`,
       },
+      {
+        elemento: 'archivo-integrante',
+        tocar: true,
+        titulo: 'Probalo: filtrá por persona',
+        texto: `Tocá el nombre de alguien del equipo para ver solo sus ${varios}.`,
+      },
+      {
+        elemento: 'archivo-lista',
+        despues: true,
+        titulo: 'Filtrado',
+        texto: `Ahora la lista muestra solo los ${varios} de esa persona, y su nombre queda marcado arriba. Podés combinarlo con el nivel de interés y el buscador.`,
+      },
+      {
+        elemento: 'archivo-todos',
+        tocar: true,
+        titulo: 'Volver a ver todos',
+        texto: 'Tocá el primero de la fila para sacar el filtro.',
+      },
     ],
     cerrados: [
       {

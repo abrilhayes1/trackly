@@ -62,7 +62,13 @@ export default function Tutoriales({ vista, tarjetaAbierta, rol, vistos, listo, 
       if (cancelado || activo.current) return
 
       // los pasos cuyo elemento no está (por ejemplo, el filtro si el equipo tiene una sola persona) se saltean
-      const disponibles = pasos.filter((p) => !p.elemento || p.despues || visible(p.elemento))
+      // (y si falta un botón para tocar, también lo que se iba a explicar después de tocarlo)
+      let falta = false
+      const disponibles = pasos.filter((p) => {
+        if (p.despues) return !falta
+        falta = !!p.elemento && !visible(p.elemento)
+        return !falta
+      })
       const pasosDriver = armarPasos(disponibles)
       let marcado = false
       const marcar = () => {

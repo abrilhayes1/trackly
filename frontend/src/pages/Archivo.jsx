@@ -13,10 +13,11 @@ function primerNombre(nombre) {
 }
 
 // como en el prototipo: el filtro de interés se marca en oscuro y el de asesor en violeta
-function Chip({ activo, onClick, children, conAvatar = false, oscuro = false }) {
+function Chip({ activo, onClick, children, conAvatar = false, oscuro = false, tour }) {
   const colorActivo = oscuro ? 'bg-text-primary text-bg-primary border-text-primary' : 'bg-accent text-white border-accent'
   return (
     <button
+      data-tour={tour}
       onClick={onClick}
       className={`flex items-center gap-1.5 text-[11px] rounded-full border ${
         conAvatar ? 'pl-[5px] pr-2.5 py-1' : 'px-3 py-1'
@@ -117,6 +118,9 @@ export default function Archivo({ userId, rol, onAbrirLead, cambios, onCambio })
     return [...mapa].map(([id, nombre]) => ({ id, nombre })).sort((a, b) => a.nombre.localeCompare(b.nombre))
   }, [dePestana])
 
+  // el tutorial hace tocar el nombre de otra persona del equipo
+  const primerOtro = duenios.find((d) => d.id !== userId)?.id
+
   const interesActivo = niveles.includes(filtroInteres) ? filtroInteres : ''
   const asesorActivo = duenios.some((d) => d.id === filtroAsesor) ? filtroAsesor : ''
 
@@ -208,11 +212,17 @@ export default function Archivo({ userId, rol, onAbrirLead, cambios, onCambio })
 
           {duenios.length > 1 && (
             <div className="flex flex-wrap items-center gap-[5px] mb-4">
-              <Chip activo={asesorActivo === ''} onClick={() => setFiltroAsesor('')}>
+              <Chip tour="archivo-todos" activo={asesorActivo === ''} onClick={() => setFiltroAsesor('')}>
                 {esLider ? 'Todo el equipo' : 'De todos'}
               </Chip>
               {duenios.map((d) => (
-                <Chip key={d.id} conAvatar activo={asesorActivo === d.id} onClick={() => setFiltroAsesor(d.id)}>
+                <Chip
+                  key={d.id}
+                  conAvatar
+                  tour={d.id === primerOtro ? 'archivo-integrante' : undefined}
+                  activo={asesorActivo === d.id}
+                  onClick={() => setFiltroAsesor(d.id)}
+                >
                   <span className="w-5 h-5 rounded-full bg-avatar-bg text-avatar-text inline-flex items-center justify-center text-[8px] font-semibold shrink-0">
                     {iniciales(d.nombre)}
                   </span>
@@ -232,71 +242,73 @@ export default function Archivo({ userId, rol, onAbrirLead, cambios, onCambio })
         </p>
       )}
 
-      {!cargando &&
-        !error &&
-        visibles.map((lead) => {
-          const colores = lead.interes ? colorPorInteres[lead.interes] : sinCategoria
-          const esMio = lead.asesor_id === userId
-          return (
-            <div
-              key={lead.id}
-              onClick={() => onAbrirLead(lead)}
-              className="flex items-center gap-2 bg-bg-primary border border-border-tertiary rounded-(--radius-lg) px-[0.9rem] py-[0.65rem] mb-1.5 cursor-pointer hover:border-accent transition-colors"
-            >
-              <div className="flex-1 min-w-0">
-                <div className="text-[13px] font-medium text-text-primary">{lead.nombre}</div>
-                <div className="text-[11px] text-text-secondary truncate mt-px">
-                  {textoArchivo(lead, diasArchivo, ahora, !!config?.dias_habiles)}
-                  {lead.origen ? ` · ${lead.origen}` : ''}
-                  {!esLider && !esMio && lead.asesor?.nombre ? ` · de ${primerNombre(lead.asesor.nombre)}` : ''}
+      <div data-tour="archivo-lista">
+        {!cargando &&
+          !error &&
+          visibles.map((lead) => {
+            const colores = lead.interes ? colorPorInteres[lead.interes] : sinCategoria
+            const esMio = lead.asesor_id === userId
+            return (
+              <div
+                key={lead.id}
+                onClick={() => onAbrirLead(lead)}
+                className="flex items-center gap-2 bg-bg-primary border border-border-tertiary rounded-(--radius-lg) px-[0.9rem] py-[0.65rem] mb-1.5 cursor-pointer hover:border-accent transition-colors"
+              >
+                <div className="flex-1 min-w-0">
+                  <div className="text-[13px] font-medium text-text-primary">{lead.nombre}</div>
+                  <div className="text-[11px] text-text-secondary truncate mt-px">
+                    {textoArchivo(lead, diasArchivo, ahora, !!config?.dias_habiles)}
+                    {lead.origen ? ` · ${lead.origen}` : ''}
+                    {!esLider && !esMio && lead.asesor?.nombre ? ` · de ${primerNombre(lead.asesor.nombre)}` : ''}
+                  </div>
                 </div>
-              </div>
-              {/* el líder ve de quién era cada lead con su avatar, como en el prototipo */}
-              {esLider && lead.asesor?.nombre && (
-                <span className="inline-flex items-center gap-1.5 shrink-0">
-                  <span className="w-5 h-5 rounded-full bg-avatar-bg text-avatar-text inline-flex items-center justify-center text-[8px] font-semibold">
-                    {iniciales(lead.asesor.nombre)}
+                {/* el líder ve de quién era cada lead con su avatar, como en el prototipo */}
+                {esLider && lead.asesor?.nombre && (
+                  <span className="inline-flex items-center gap-1.5 shrink-0">
+                    <span className="w-5 h-5 rounded-full bg-avatar-bg text-avatar-text inline-flex items-center justify-center text-[8px] font-semibold">
+                      {iniciales(lead.asesor.nombre)}
+                    </span>
+                    <span className="text-xs text-text-secondary">{primerNombre(lead.asesor.nombre)}</span>
                   </span>
-                  <span className="text-xs text-text-secondary">{primerNombre(lead.asesor.nombre)}</span>
+                )}
+                <span className={`text-[10px] px-1.5 py-px rounded-full border shrink-0 ${colores.bg} ${colores.text} ${colores.border}`}>
+                  {lead.interes ? etiquetaInteres[lead.interes] : 'Sin categoría'}
                 </span>
-              )}
-              <span className={`text-[10px] px-1.5 py-px rounded-full border shrink-0 ${colores.bg} ${colores.text} ${colores.border}`}>
-                {lead.interes ? etiquetaInteres[lead.interes] : 'Sin categoría'}
-              </span>
 
-              {/* reclamar pide confirmación (CU06); reactivar un archivado va directo */}
-              {confirmando === lead.id ? (
-                <span className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
-                  <span className="text-[11px] text-text-secondary mr-0.5">¿Reclamarlo?</span>
+                {/* reclamar pide confirmación (CU06); reactivar un archivado va directo */}
+                {confirmando === lead.id ? (
+                  <span className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                    <span className="text-[11px] text-text-secondary mr-0.5">¿Reclamarlo?</span>
+                    <button
+                      onClick={() => tomar(lead)}
+                      className="text-[11px] px-[9px] py-[3px] rounded-full bg-accent text-white hover:bg-accent-dark"
+                    >
+                      Sí, reclamar
+                    </button>
+                    <button
+                      onClick={() => setConfirmando(null)}
+                      className="text-[11px] px-[9px] py-[3px] rounded-full border border-border-secondary bg-bg-primary text-text-secondary hover:bg-bg-secondary"
+                    >
+                      Cancelar
+                    </button>
+                  </span>
+                ) : (
                   <button
-                    onClick={() => tomar(lead)}
-                    className="text-[11px] px-[9px] py-[3px] rounded-full bg-accent text-white hover:bg-accent-dark"
+                    disabled={tomando === lead.id}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      if (lead.estado === 'vencido') setConfirmando(lead.id)
+                      else tomar(lead)
+                    }}
+                    className="shrink-0 text-[11px] px-[9px] py-[3px] rounded-full border border-border-secondary bg-bg-primary text-text-secondary hover:bg-green-bg hover:text-green-text hover:border-green-border disabled:opacity-50"
                   >
-                    Sí, reclamar
+                    {tomando === lead.id ? textos.enCurso : textos.accion}
                   </button>
-                  <button
-                    onClick={() => setConfirmando(null)}
-                    className="text-[11px] px-[9px] py-[3px] rounded-full border border-border-secondary bg-bg-primary text-text-secondary hover:bg-bg-secondary"
-                  >
-                    Cancelar
-                  </button>
-                </span>
-              ) : (
-                <button
-                  disabled={tomando === lead.id}
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    if (lead.estado === 'vencido') setConfirmando(lead.id)
-                    else tomar(lead)
-                  }}
-                  className="shrink-0 text-[11px] px-[9px] py-[3px] rounded-full border border-border-secondary bg-bg-primary text-text-secondary hover:bg-green-bg hover:text-green-text hover:border-green-border disabled:opacity-50"
-                >
-                  {tomando === lead.id ? textos.enCurso : textos.accion}
-                </button>
-              )}
-            </div>
-          )
-        })}
+                )}
+              </div>
+            )
+          })}
+      </div>
     </div>
   )
 }
