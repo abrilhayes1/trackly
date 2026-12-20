@@ -29,9 +29,10 @@ function Chip({ activo, onClick, children, conAvatar = false, oscuro = false, to
 }
 
 // pestaña como las del panel del prototipo (.ltab): subrayada en violeta y con contador
-function Pestana({ activa, onClick, children, cantidad }) {
+function Pestana({ activa, onClick, children, cantidad, tour }) {
   return (
     <button
+      data-tour={tour}
       onClick={onClick}
       className={`flex items-center gap-1.5 text-xs px-3.5 py-2 -mb-px border-b-2 ${
         activa ? 'text-accent-text font-semibold border-accent' : 'text-text-secondary border-transparent hover:text-text-primary'
@@ -100,6 +101,9 @@ export default function Archivo({ userId, rol, onAbrirLead, cambios, onCambio })
     vencido: leads.filter((l) => l.estado === 'vencido').length,
     archivo: leads.filter((l) => l.estado === 'archivo').length,
   }
+
+  // el tutorial lleva a Archivados para filtrar por persona, si ahí hay de más de una
+  const archivadosDeVarios = new Set(leads.filter((l) => l.estado === 'archivo').map((l) => l.asesor_id)).size > 1
 
   const dePestana = useMemo(() => leads.filter((l) => l.estado === pestana).sort(ordenarArchivo(pestana)), [leads, pestana])
 
@@ -184,7 +188,12 @@ export default function Archivo({ userId, rol, onAbrirLead, cambios, onCambio })
         <Pestana activa={pestana === 'vencido'} onClick={() => cambiarPestana('vencido')} cantidad={cantidad.vencido}>
           Vencidos
         </Pestana>
-        <Pestana activa={pestana === 'archivo'} onClick={() => cambiarPestana('archivo')} cantidad={cantidad.archivo}>
+        <Pestana
+          activa={pestana === 'archivo'}
+          onClick={() => cambiarPestana('archivo')}
+          cantidad={cantidad.archivo}
+          tour={archivadosDeVarios && pestana === 'vencido' ? 'archivo-archivados' : undefined}
+        >
           Archivados
         </Pestana>
       </div>

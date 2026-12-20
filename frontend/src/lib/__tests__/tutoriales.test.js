@@ -25,7 +25,7 @@ describe('tutoriales', () => {
   })
 
   it('los pasos interactivos esperan el toque y siguen con lo que se abre', () => {
-    for (const clave of ['inicio', 'agenda', 'estadisticas']) {
+    for (const clave of ['inicio', 'agenda', 'estadisticas', 'archivo']) {
       const pasos = pasosDe(clave, 'lider')
       const i = pasos.findIndex((p) => p.tocar)
       expect(i).toBeGreaterThan(-1)

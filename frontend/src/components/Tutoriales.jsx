@@ -28,11 +28,12 @@ function armarPasos(pasos) {
       paso.disableActiveInteraction = false
       paso.popover.showButtons = i === 0 ? ['close'] : ['previous', 'close']
     }
+    if (p.despues && p.tocar && anterior?.tocar) paso.popover.showButtons = ['close']
     if (p.despues) {
       // lo que se abrió se puede usar mientras se explica (escribir en los campos, por ejemplo)
       paso.disableActiveInteraction = false
       // volver atrás no cierra lo que se abrió, así que desde el primero no se vuelve
-      if (anterior?.tocar) paso.popover.showButtons = ['next', 'close']
+      if (anterior?.tocar && !p.tocar) paso.popover.showButtons = ['next', 'close']
     }
     return paso
   })
