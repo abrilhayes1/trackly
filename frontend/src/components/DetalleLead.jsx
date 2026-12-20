@@ -12,9 +12,9 @@ import { nombreEventos } from '../lib/charlas'
 
 const niveles = Object.keys(etiquetaInteres)
 
-function Seccion({ titulo, children }) {
+function Seccion({ titulo, children, tour }) {
   return (
-    <div className="px-5 py-3.5 border-b border-border-tertiary">
+    <div data-tour={tour} className="px-5 py-3.5 border-b border-border-tertiary">
       {titulo && <div className="text-[11px] font-semibold uppercase tracking-[0.05em] text-text-secondary mb-2">{titulo}</div>}
       {children}
     </div>
@@ -302,7 +302,7 @@ export default function DetalleLead({ lead, userId, rol, miNombre, equipo, onCer
           {errorEmail && <p className="text-[11px] text-red-text mt-1.5">{errorEmail}</p>}
         </Seccion>
 
-        <Seccion titulo="Nivel de interés">
+        <Seccion titulo="Nivel de interés" tour="tarjeta-interes">
           <div className="grid grid-cols-3 gap-1">
             {niveles.map((nivel) => {
               const seleccionado = lead.interes === nivel
@@ -325,7 +325,7 @@ export default function DetalleLead({ lead, userId, rol, miNombre, equipo, onCer
           </div>
         </Seccion>
 
-        <Seccion titulo="Contactar">
+        <Seccion titulo="Contactar" tour="tarjeta-contactar">
           {plantillas.length > 0 && (whatsapp || destino) && (
             <select value={plantillaId} onChange={(e) => setPlantillaId(e.target.value)} className={`${inputClase} w-full mb-2`}>
               <option value="">Sin plantilla (mensaje en blanco)</option>
@@ -407,7 +407,7 @@ export default function DetalleLead({ lead, userId, rol, miNombre, equipo, onCer
           </div>
         </Seccion>
 
-        <Seccion titulo="Seguimiento">
+        <Seccion titulo="Seguimiento" tour="tarjeta-seguimiento">
           <div className="flex items-center justify-between gap-2 mb-2.5">
             <div>
               <div className="text-[10px] text-text-tertiary">Último contacto</div>
@@ -509,11 +509,11 @@ export default function DetalleLead({ lead, userId, rol, miNombre, equipo, onCer
           </Seccion>
         )}
 
-        <Seccion titulo="Cierre">
+        <Seccion titulo="Cierre" tour="tarjeta-cierre">
           <CierreLead lead={lead} puedeEditar={puedeEditar} onGuardado={alGuardarCierre} />
         </Seccion>
 
-        <Seccion titulo="Historial">
+        <Seccion titulo="Historial" tour="tarjeta-historial">
           {puedeEditar && (
             <div className="flex gap-1.5 mb-3">
               <input

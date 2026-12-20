@@ -486,9 +486,10 @@ function App() {
               <Suspense fallback={null}>
                 <Tutoriales
                   vista={vista}
+                  tarjetaAbierta={!!leadAbierto}
                   rol={perfil?.rol}
                   vistos={tutorialesVistos}
-                  listo={lista.listo && configLista && !leadAbierto && !buscando}
+                  listo={lista.listo && configLista && !buscando}
                   onVisto={marcarTutorial}
                 />
               </Suspense>

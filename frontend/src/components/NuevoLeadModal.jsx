@@ -72,31 +72,34 @@ export default function NuevoLeadModal({ onCerrar, onCreado }) {
         </div>
 
         <div className="px-5 py-4">
-          <div className="mb-3">
-            <label className="block text-xs text-text-secondary mb-1">Nombre y apellido *</label>
-            <input
-              className={inputClase}
-              placeholder="Ej: Molina, Paula"
-              value={nombre}
-              onChange={(e) => setNombre(e.target.value)}
-              autoFocus
-            />
-            {errores.nombre && <p className="text-[11px] text-red-text mt-1">{errores.nombre}</p>}
+          {/* data-tour: lo que señala el tutorial (lib/tutoriales.js) */}
+          <div data-tour="nuevo-lead-datos">
+            <div className="mb-3">
+              <label className="block text-xs text-text-secondary mb-1">Nombre y apellido *</label>
+              <input
+                className={inputClase}
+                placeholder="Ej: Molina, Paula"
+                value={nombre}
+                onChange={(e) => setNombre(e.target.value)}
+                autoFocus
+              />
+              {errores.nombre && <p className="text-[11px] text-red-text mt-1">{errores.nombre}</p>}
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5 mb-3">
+              <div>
+                <label className="block text-xs text-text-secondary mb-1">Teléfono *</label>
+                <input className={inputClase} placeholder="11 4448 7720" value={telefono} onChange={(e) => setTelefono(e.target.value)} />
+                {errores.telefono && <p className="text-[11px] text-red-text mt-1">{errores.telefono}</p>}
+              </div>
+              <div>
+                <label className="block text-xs text-text-secondary mb-1">Email</label>
+                <input className={inputClase} placeholder="contacto@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+              </div>
+            </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5 mb-3">
-            <div>
-              <label className="block text-xs text-text-secondary mb-1">Teléfono *</label>
-              <input className={inputClase} placeholder="11 4448 7720" value={telefono} onChange={(e) => setTelefono(e.target.value)} />
-              {errores.telefono && <p className="text-[11px] text-red-text mt-1">{errores.telefono}</p>}
-            </div>
-            <div>
-              <label className="block text-xs text-text-secondary mb-1">Email</label>
-              <input className={inputClase} placeholder="contacto@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-            </div>
-          </div>
-
-          <div className="mb-3">
+          <div data-tour="nuevo-lead-origen" className="mb-3">
             <label className="block text-xs text-text-secondary mb-1">Origen</label>
             {categorias.length > 0 && !origenOtro ? (
               <select
@@ -145,6 +148,7 @@ export default function NuevoLeadModal({ onCerrar, onCreado }) {
           )}
 
           <button
+            data-tour="nuevo-lead-guardar"
             onClick={guardar}
             disabled={guardando}
             className="w-full text-sm font-medium text-white bg-accent hover:bg-accent-dark disabled:opacity-60 rounded-md py-2.5"

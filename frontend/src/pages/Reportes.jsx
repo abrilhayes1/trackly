@@ -362,6 +362,7 @@ export default function Reportes({ userId, rol, cambios }) {
         />
       ) : (
         <button
+          data-tour="nuevo-reporte"
           onClick={() => setEditando('nuevo')}
           className="w-full flex items-center gap-1.5 px-3 py-2 mb-4 rounded-(--radius-lg) border border-dashed border-border-secondary text-xs text-text-secondary hover:bg-bg-secondary"
         >

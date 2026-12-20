@@ -20,8 +20,20 @@ describe('tutoriales', () => {
 
   it('el de entrada es corto y nombra las funciones principales', () => {
     const pasos = pasosDe('inicio', 'asesor')
-    expect(pasos.length).toBeLessThanOrEqual(9)
+    expect(pasos.filter((p) => !p.despues).length).toBeLessThanOrEqual(9)
     expect(pasos.map((p) => p.elemento)).toEqual(expect.arrayContaining(['tarjetas', 'importar', 'lead-nuevo', 'buscador', 'menu-perfil']))
+  })
+
+  it('los pasos interactivos esperan el toque y siguen con lo que se abre', () => {
+    for (const clave of ['inicio', 'agenda', 'estadisticas']) {
+      const pasos = pasosDe(clave, 'lider')
+      const i = pasos.findIndex((p) => p.tocar)
+      expect(i).toBeGreaterThan(-1)
+      // después de tocar vienen pasos de lo que se abrió, y nada antes depende de eso
+      expect(pasos[i + 1]?.despues).toBe(true)
+      expect(pasos.slice(0, i).some((p) => p.despues)).toBe(false)
+    }
+    expect(pasosDe('tarjeta', 'asesor').length).toBeGreaterThan(3)
   })
 
   it('usa el nombre que el equipo le da a sus contactos', () => {

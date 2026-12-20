@@ -179,7 +179,7 @@ export default function RecordatorioModal({
           </div>
         ) : (
           <div className="px-5 py-4">
-            <div className="grid grid-cols-[1fr_110px] gap-2 mb-3">
+            <div data-tour="recordatorio-cuando" className="grid grid-cols-[1fr_110px] gap-2 mb-3">
               <div>
                 <Etiqueta>Día</Etiqueta>
                 <input
@@ -195,7 +195,7 @@ export default function RecordatorioModal({
                 <input type="time" className={campo} value={hora} onChange={(e) => setHora(e.target.value)} />
               </div>
             </div>
-            <div className="mb-3">
+            <div data-tour="recordatorio-que" className="mb-3">
               <Etiqueta>Nombre o contacto</Etiqueta>
               <input
                 className={campo}
@@ -234,7 +234,7 @@ export default function RecordatorioModal({
                   {item.hecho ? '↺ Volver a pendiente' : '✓ Marcar como hecho'}
                 </button>
               )}
-              <div className="ml-auto flex gap-2">
+              <div data-tour="recordatorio-guardar" className="ml-auto flex gap-2">
                 <button
                   onClick={onCerrar}
                   disabled={guardando}

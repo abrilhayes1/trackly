@@ -1,6 +1,10 @@
 // Recorridos guiados de la web: uno corto al entrar por primera vez (Mis leads) y uno chico la
 // primera vez que se abre cada pantalla. Cada paso señala un elemento marcado con data-tour="..."
 // (si no hay elemento, el globo aparece en el centro). Los pasos con soloLider no se le muestran al asesor.
+// Pasos interactivos: con tocar: true el recorrido espera a que la persona toque ese elemento (por ejemplo,
+// el botón de lead nuevo) y sigue explicando lo que se abrió; esos pasos siguientes llevan despues: true
+// porque su elemento todavía no existe cuando arranca el recorrido.
+// Abrir la tarjeta de un contacto por primera vez muestra el tutorial 'tarjeta'.
 // Qué tutoriales vio cada persona se guarda en su perfil (20_tutoriales.sql) y, por las dudas, en el navegador.
 
 // qué tutorial corresponde a cada pantalla
@@ -40,11 +44,6 @@ function definiciones({ uno, varios }) {
         texto: 'Elegí si ver todo el equipo, solo lo tuyo o a una persona. La elección vale para Mis leads, Alertas y Agenda.',
       },
       {
-        elemento: 'lead-nuevo',
-        titulo: `Cargar un ${uno}`,
-        texto: `Con este botón agregás un ${uno} nuevo a mano.`,
-      },
-      {
         elemento: 'importar',
         titulo: 'Importar desde Excel',
         texto: `¿Tenés tus ${varios} en una planilla? Subila y se cargan todos de una vez, sin repetir teléfonos ni emails.`,
@@ -71,6 +70,62 @@ function definiciones({ uno, varios }) {
         titulo: 'Tu perfil',
         texto: 'Tu foto, tu contraseña y el modo oscuro. Desde ahí también podés volver a ver estos tutoriales.',
       },
+      {
+        elemento: 'lead-nuevo',
+        tocar: true,
+        titulo: `Probalo: cargá un ${uno}`,
+        texto: `Tocá el botón + para agregar un ${uno} nuevo.`,
+      },
+      {
+        elemento: 'nuevo-lead-datos',
+        despues: true,
+        titulo: 'Sus datos',
+        texto:
+          'El nombre y el teléfono son obligatorios. Si el teléfono o el email ya están cargados, Trackly te avisa para no repetir contactos.',
+      },
+      {
+        elemento: 'nuevo-lead-origen',
+        despues: true,
+        titulo: 'De dónde viene y qué consultó',
+        texto: 'El origen (Instagram, referido, web...) sirve después para ver en Estadísticas qué canal trae más ventas.',
+      },
+      {
+        elemento: 'nuevo-lead-guardar',
+        despues: true,
+        titulo: 'Guardar',
+        texto: `Al guardarlo aparece en "Sin contactar". Si solo estabas mirando, cerrá la ventana con la ✕. Cuando abras un ${uno} por primera vez, te mostramos su tarjeta.`,
+      },
+    ],
+    tarjeta: [
+      {
+        titulo: `La tarjeta del ${uno}`,
+        texto: `Acá está todo sobre este ${uno}: cómo contactarlo, el seguimiento, el cierre y su historia.`,
+      },
+      {
+        elemento: 'tarjeta-interes',
+        titulo: 'Nivel de interés',
+        texto: 'Marcá qué tan interesado está. Sirve para priorizar y para las estadísticas.',
+      },
+      {
+        elemento: 'tarjeta-contactar',
+        titulo: 'Contactar',
+        texto: 'Elegí una plantilla y abrí WhatsApp o el email con el mensaje ya escrito, con su nombre.',
+      },
+      {
+        elemento: 'tarjeta-seguimiento',
+        titulo: 'Seguimiento',
+        texto: `Cuando hables con el ${uno}, tocá "Registré contacto hoy": el plazo para que venza vuelve a empezar. Después programá cuándo lo volvés a contactar.`,
+      },
+      {
+        elemento: 'tarjeta-cierre',
+        titulo: 'Cierre',
+        texto: 'Cuando se define, cerralo como ganado (con los datos de la venta) o como perdido (con el motivo).',
+      },
+      {
+        elemento: 'tarjeta-historial',
+        titulo: 'Historial',
+        texto: 'Todo lo que pasó con este contacto queda registrado: quién lo cambió y cuándo.',
+      },
     ],
     alertas: [
       {
@@ -85,8 +140,27 @@ function definiciones({ uno, varios }) {
       },
       {
         elemento: 'nuevo-recordatorio',
-        titulo: 'Nuevo recordatorio',
-        texto: 'Anotá una tarea con día y hora. Te aparece en Alertas el día que corresponde.',
+        tocar: true,
+        titulo: 'Probalo: nuevo recordatorio',
+        texto: 'Tocá el botón para anotar una tarea.',
+      },
+      {
+        elemento: 'recordatorio-cuando',
+        despues: true,
+        titulo: 'Cuándo',
+        texto: 'Elegí el día y la hora. Ese día te aparece en Alertas de hoy.',
+      },
+      {
+        elemento: 'recordatorio-que',
+        despues: true,
+        titulo: 'Qué hay que hacer',
+        texto: 'A quién llamar o qué tarea es, y una nota si hace falta.',
+      },
+      {
+        elemento: 'recordatorio-guardar',
+        despues: true,
+        titulo: 'Agregar',
+        texto: 'Tocá Agregar para guardarlo, o Cancelar si solo estabas mirando.',
       },
     ],
     charlas: [
@@ -121,11 +195,19 @@ function definiciones({ uno, varios }) {
       },
       {
         elemento: 'reportes',
+        tocar: true,
         titulo: 'Reportes a tu medida',
-        texto: 'Armá tus propios gráficos: elegí qué medir, cómo agruparlo y qué filtrar, con vista previa en vivo.',
+        texto: 'Además de estos números, podés armar tus propios gráficos. Tocá Reportes.',
       },
       {
-        elemento: 'reportes',
+        elemento: 'nuevo-reporte',
+        despues: true,
+        titulo: 'Nuevo reporte',
+        texto: 'Elegí qué medir, cómo agruparlo y qué filtrar, con vista previa en vivo. Queda guardado para la próxima.',
+      },
+      {
+        elemento: 'nuevo-reporte',
+        despues: true,
         soloLider: true,
         titulo: 'Compartir reportes',
         texto: 'Como líder, podés compartir un reporte para que lo vea todo el equipo.',
