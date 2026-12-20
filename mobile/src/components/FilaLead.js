@@ -1,4 +1,5 @@
-// Un lead en una lista: punto de color según su grupo, nombre, consulta, días e interés
+// Un lead en una lista: punto de color según su grupo, nombre, consulta, días e interés.
+// Cuando el líder ve a otras personas, también dice de quién es (dueno).
 import { View } from 'react-native'
 import { router } from 'expo-router'
 import { useTema } from '../lib/tema'
@@ -7,7 +8,7 @@ import Texto from './Texto'
 import Presionable from './Presionable'
 import { PillInteres } from './Pill'
 
-export default function FilaLead({ lead, punto, colorDias }) {
+export default function FilaLead({ lead, punto, colorDias, dueno }) {
   const { c } = useTema()
   const { recordarLead } = useSesion()
   const dias = lead.corridos === 0 ? 'hoy' : lead.dias !== undefined ? `${lead.dias}d` : null
@@ -39,6 +40,11 @@ export default function FilaLead({ lead, punto, colorDias }) {
         <Texto tamano={13} color={c.texto2} numberOfLines={1} style={{ marginTop: 2 }}>
           {lead.consulta || lead.origen || 'Sin consulta registrada'}
         </Texto>
+        {!!dueno && (
+          <Texto peso="media" tamano={12} color={c.violetaTexto} numberOfLines={1} style={{ marginTop: 3 }}>
+            {dueno}
+          </Texto>
+        )}
       </View>
       <View style={{ alignItems: 'flex-end', gap: 6, maxWidth: 130 }}>
         {dias && (

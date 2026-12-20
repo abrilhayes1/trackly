@@ -14,6 +14,7 @@ import Presionable from '../../components/Presionable'
 import Icono from '../../components/Icono'
 import NuevoRecordatorio from '../../components/NuevoRecordatorio'
 import { Aviso } from '../../components/Formulario'
+import FiltroAsesor from '../../components/FiltroAsesor'
 
 const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
@@ -28,7 +29,7 @@ const lunes = (f) => diasDespues(f, -((aFecha(f).getDay() + 6) % 7))
 export default function Agenda() {
   const { c } = useTema()
   const arriba = useSafeAreaInsets().top
-  const { leads, userId, recordarLead } = useSesion()
+  const { leads, userId, recordarLead, ver } = useSesion()
   const hoy = fechaLocal()
   const [dia, setDia] = useState(hoy)
   const [agenda, setAgenda] = useState([])
@@ -41,17 +42,19 @@ export default function Agenda() {
 
   const cargar = useCallback(() => {
     setCargando(true)
-    apiFetch(`/api/recordatorios?fecha=${inicio}&hasta=${diasDespues(inicio, 6)}`)
+    // el líder ve los de quien eligió (todo el equipo, él o una persona)
+    const deQuien = ver.verOtros ? `&asesor=${encodeURIComponent(ver.asesor)}` : ''
+    apiFetch(`/api/recordatorios?fecha=${inicio}&hasta=${diasDespues(inicio, 6)}${deQuien}`)
       .then((r) => {
         setAgenda(r)
         setError(null)
       })
       .catch((e) => setError(e.message))
       .finally(() => setCargando(false))
-  }, [inicio])
+  }, [inicio, ver.asesor, ver.verOtros])
   useEffect(cargar, [cargar])
 
-  const todos = [...agenda, ...recordatoriosDeLeads(leads, userId)]
+  const todos = [...agenda, ...recordatoriosDeLeads(leads, ver.asesor || userId)]
   // hoy también muestra los atrasados que siguen pendientes
   const delDia = todos.filter((r) => r.fecha === dia || (dia === hoy && r.fecha < hoy && !r.hecho)).sort(ordenarRecordatorios)
   const cuantos = (f) => todos.filter((r) => r.fecha === f && !r.hecho).length
@@ -129,6 +132,7 @@ export default function Agenda() {
         <Texto tamano={14} color={c.texto2} style={{ marginTop: 4 }}>
           {MESES[fechaDia.getMonth()].replace(/^./, (x) => x.toUpperCase())} {fechaDia.getFullYear()}
         </Texto>
+        <FiltroAsesor style={{ marginTop: 14 }} />
 
         <View style={{ flexDirection: 'row', gap: 6, marginTop: 16 }}>
           {semana.map((f) => {
@@ -212,6 +216,11 @@ export default function Agenda() {
                   {!!r.nota && (
                     <Texto tamano={13} color={c.texto2} numberOfLines={1} style={{ marginTop: 2 }}>
                       {r.nota}
+                    </Texto>
+                  )}
+                  {ver.verOtros && (
+                    <Texto peso="media" tamano={12} color={c.violetaTexto} numberOfLines={1} style={{ marginTop: 3 }}>
+                      {ver.nombreDe(r.lead ? r.lead.asesor_id : r.asesor_id)}
                     </Texto>
                   )}
                 </View>

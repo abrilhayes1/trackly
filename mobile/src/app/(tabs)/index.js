@@ -7,13 +7,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { LETRA, useTema } from '../../lib/tema'
 import { useSesion } from '../../lib/sesion'
 import { apiFetch } from '../../lib/api'
-import { agruparLeads, estadoRecordatorio, hhmm } from '../../lib/compartido'
+import { agruparLeads, duenoDe, estadoRecordatorio, hhmm } from '../../lib/compartido'
 import { lodeHoy } from '../../lib/hoy'
 import { fechaLarga } from '../../lib/fechas'
 import Texto from '../../components/Texto'
 import Presionable from '../../components/Presionable'
 import Icono from '../../components/Icono'
 import FilaLead from '../../components/FilaLead'
+import FiltroAsesor from '../../components/FiltroAsesor'
 import NuevoLead from '../../components/NuevoLead'
 
 const POR_SECCION = 7
@@ -21,7 +22,7 @@ const POR_SECCION = 7
 export default function MisLeads() {
   const { c } = useTema()
   const arriba = useSafeAreaInsets().top
-  const { perfil, desactivado, leads, agenda, config, userId, cargando, error, recargar, recordarLead } = useSesion()
+  const { perfil, desactivado, leads, agenda, config, cargando, error, recargar, recordarLead, ver } = useSesion()
   const [buscando, setBuscando] = useState(false)
   const [q, setQ] = useState('')
   const [resultados, setResultados] = useState(null)
@@ -40,8 +41,10 @@ export default function MisLeads() {
     return () => clearTimeout(espera)
   }, [q])
 
-  const grupos = agruparLeads(leads, config, userId)
-  const { recordatorios } = lodeHoy({ leads, agenda, config, userId })
+  // el líder ve lo de quien eligió (todo el equipo, él o una persona); un asesor, lo suyo
+  const grupos = agruparLeads(leads, config, ver.asesor)
+  const { recordatorios } = lodeHoy({ leads, agenda, config, userId: ver.asesor })
+  const dueno = (l) => (ver.verOtros ? duenoDe(l) : undefined)
   const SECCIONES = [
     { clave: 'porVencer', titulo: 'Por vencer', punto: c.puntoRojo, fondo: c.rojoFondo, texto: c.urgenteRojo },
     { clave: 'sinContactar', titulo: 'Sin contactar', punto: c.puntoAzul, fondo: c.avatarFondo, texto: c.urgenteAzul },
@@ -165,7 +168,8 @@ export default function MisLeads() {
 
             {perfil && (
               <>
-                <View style={{ flexDirection: 'row', gap: 8, marginTop: 18 }}>
+                <FiltroAsesor style={{ marginTop: 18 }} />
+                <View style={{ flexDirection: 'row', gap: 8, marginTop: ver.esLider ? 12 : 18 }}>
                   {[
                     ['Por vencer', grupos.porVencer.length, c.urgenteRojo],
                     ['Esta semana', grupos.estaSemana.length, c.urgenteAmbar],
@@ -249,7 +253,7 @@ export default function MisLeads() {
 
                 {sinNada && !cargando && (
                   <Texto tamano={14} color={c.texto3} style={{ textAlign: 'center', marginTop: 40 }}>
-                    No tenés leads asignados.
+                    {ver.verOtros ? 'No hay leads para mostrar.' : 'No tenés leads asignados.'}
                   </Texto>
                 )}
 
@@ -269,7 +273,7 @@ export default function MisLeads() {
                         </View>
                       </View>
                       {visibles.map((l) => (
-                        <FilaLead key={l.id} lead={l} punto={s.punto} colorDias={s.texto} />
+                        <FilaLead key={l.id} lead={l} punto={s.punto} colorDias={s.texto} dueno={dueno(l)} />
                       ))}
                       {lista.length > POR_SECCION && (
                         <Presionable

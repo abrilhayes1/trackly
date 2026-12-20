@@ -8,12 +8,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTema } from '../../lib/tema'
 import { useSesion } from '../../lib/sesion'
 import { apiFetch } from '../../lib/api'
-import { estadoRecordatorio, hhmm } from '../../lib/compartido'
+import { TODO_EL_EQUIPO, duenoDe, estadoRecordatorio, hhmm } from '../../lib/compartido'
 import { lodeHoy } from '../../lib/hoy'
 import Texto from '../../components/Texto'
 import Presionable from '../../components/Presionable'
 import Icono from '../../components/Icono'
 import FilaLead from '../../components/FilaLead'
+import FiltroAsesor from '../../components/FiltroAsesor'
 import BotonesContacto from '../../components/BotonesContacto'
 import { PillInteres } from '../../components/Pill'
 import NuevoRecordatorio from '../../components/NuevoRecordatorio'
@@ -37,11 +38,12 @@ function Titulo({ texto, cantidad, fondo, color }) {
 export default function Alertas() {
   const { c } = useTema()
   const arriba = useSafeAreaInsets().top
-  const { leads, agenda, config, userId, cargando, recargar, recordarLead } = useSesion()
+  const { leads, agenda, config, cargando, recargar, recordarLead, ver } = useSesion()
   const [marcando, setMarcando] = useState(null)
   const [error, setError] = useState(null)
   const [nuevo, setNuevo] = useState(false)
-  const { vencenHoy, porVencer, recordatorios } = lodeHoy({ leads, agenda, config, userId })
+  const { vencenHoy, porVencer, recordatorios } = lodeHoy({ leads, agenda, config, userId: ver.asesor })
+  const dueno = (l) => (ver.verOtros ? duenoDe(l) : undefined)
 
   const abrir = (lead) => {
     recordarLead(lead)
@@ -99,7 +101,9 @@ export default function Alertas() {
       </View>
       <Texto tamano={14} color={c.texto2} style={{ marginTop: 4 }}>
         {resumen || 'Nada urgente por hoy'}
+        {ver.asesor === TODO_EL_EQUIPO ? ' · todo el equipo' : ''}
       </Texto>
+      <FiltroAsesor style={{ marginTop: 14 }} />
 
       {error && (
         <View
@@ -136,6 +140,11 @@ export default function Alertas() {
                   <Texto tamano={13} color={c.texto2} numberOfLines={1} style={{ marginTop: 2 }}>
                     {[l.telefono, l.origen].filter(Boolean).join(' · ') || l.email}
                   </Texto>
+                  {!!dueno(l) && (
+                    <Texto peso="media" tamano={12} color={c.violetaTexto} numberOfLines={1} style={{ marginTop: 3 }}>
+                      {dueno(l)}
+                    </Texto>
+                  )}
                 </View>
                 <PillInteres interes={l.interes} />
               </View>
@@ -149,7 +158,7 @@ export default function Alertas() {
         <>
           <Titulo texto="Por vencer" cantidad={porVencer.length} fondo={c.ambarFondo} color={c.urgenteAmbar} />
           {porVencer.map((l) => (
-            <FilaLead key={l.id} lead={l} punto={c.puntoAmbar} colorDias={c.urgenteAmbar} />
+            <FilaLead key={l.id} lead={l} punto={c.puntoAmbar} colorDias={c.urgenteAmbar} dueno={dueno(l)} />
           ))}
         </>
       )}
@@ -187,6 +196,11 @@ export default function Alertas() {
                   {!!r.nota && (
                     <Texto tamano={13} color={c.texto2} numberOfLines={1} style={{ marginTop: 2 }}>
                       {r.nota}
+                    </Texto>
+                  )}
+                  {ver.verOtros && (
+                    <Texto peso="media" tamano={12} color={c.violetaTexto} numberOfLines={1} style={{ marginTop: 3 }}>
+                      {ver.nombreDe(r.lead ? r.lead.asesor_id : r.asesor_id)}
                     </Texto>
                   )}
                 </View>

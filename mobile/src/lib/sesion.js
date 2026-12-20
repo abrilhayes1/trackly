@@ -1,9 +1,10 @@
 // Sesión y datos del equipo, compartidos por todas las pantallas: el perfil (/api/me), la
 // configuración del equipo, la lista de trabajo (activos y vencidos) y la agenda de hoy.
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+// El líder elige de quién ver Mis leads, Alertas y Agenda: todo el equipo, él o una persona (RF30).
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { supabase } from './supabase'
 import { apiFetch } from './api'
-import { fechaLocal } from './compartido'
+import { TODO_EL_EQUIPO, estaActivo, fechaLocal } from './compartido'
 import { PREFERENCIAS_INICIALES, guardarPreferencias, leerPreferencias } from './preferencias'
 
 const SesionContext = createContext(null)
@@ -22,6 +23,8 @@ export function SesionProvider({ children }) {
   // leads abiertos desde el buscador que no están en la lista de trabajo (por ejemplo, ya cerrados)
   const [otros, setOtros] = useState({})
   const [preferencias, setPreferencias] = useState(PREFERENCIAS_INICIALES)
+  // personas activas del equipo, para que el líder elija de quién ver
+  const [miembros, setMiembros] = useState([])
 
   useEffect(() => {
     leerPreferencias().then(setPreferencias)
@@ -33,14 +36,30 @@ export function SesionProvider({ children }) {
     return () => data.subscription.unsubscribe()
   }, [])
 
+  const userId = sesion?.user?.id
+  const esLider = perfil?.rol === 'lider'
+  const elegido = preferencias.verAsesor || TODO_EL_EQUIPO
+  // si la persona elegida ya no está en el equipo, se ve todo el equipo
+  const valido = elegido === TODO_EL_EQUIPO || elegido === userId || miembros.some((m) => m.id === elegido)
+  const asesor = !esLider ? userId : valido ? elegido : TODO_EL_EQUIPO
+
+  // la agenda de hoy es la de quien se está viendo
+  const verRef = useRef({ asesor, userId })
+  verRef.current = { asesor, userId }
+  const urlAgenda = () => {
+    const { asesor: quien, userId: yo } = verRef.current
+    return `/api/recordatorios?fecha=${fechaLocal()}${quien && quien !== yo ? `&asesor=${encodeURIComponent(quien)}` : ''}`
+  }
+
   const recargar = useCallback(async () => {
     setCargando(true)
+    const pedida = urlAgenda()
     try {
       const pedidos = await Promise.allSettled([
         apiFetch('/api/me'),
         apiFetch('/api/config'),
         apiFetch('/api/leads?estado=activo,vencido'),
-        apiFetch(`/api/recordatorios?fecha=${fechaLocal()}`),
+        apiFetch(pedida),
       ])
       const yo = pedidos[0].status === 'fulfilled' ? pedidos[0].value : null
       // el líder lo desactivó: no hay equipo que mostrar (los otros pedidos no importan)
@@ -60,7 +79,8 @@ export function SesionProvider({ children }) {
       setPerfil(yo)
       setConfig(conf)
       setLeads(lista)
-      setAgenda(recordatorios)
+      // si mientras tanto cambió de quién se ve, esa agenda ya no sirve (la pide el efecto de abajo)
+      if (pedida === urlAgenda()) setAgenda(recordatorios)
       setError(null)
     } catch (e) {
       setError(e.message)
@@ -69,7 +89,6 @@ export function SesionProvider({ children }) {
     }
   }, [])
 
-  const userId = sesion?.user?.id
   useEffect(() => {
     if (!userId) {
       setPerfil(null)
@@ -79,6 +98,29 @@ export function SesionProvider({ children }) {
     }
     recargar()
   }, [userId, recargar])
+
+  useEffect(() => {
+    if (!esLider) return setMiembros([])
+    apiFetch('/api/config/equipo')
+      .then((e) => setMiembros((e.miembros || []).filter(estaActivo)))
+      .catch(() => setMiembros([]))
+  }, [esLider, userId])
+
+  // al cambiar de quién ver, se pide la agenda de hoy de esa persona (o del equipo)
+  useEffect(() => {
+    if (!userId || !asesor) return
+    const pedida = urlAgenda()
+    apiFetch(pedida)
+      .then((r) => pedida === urlAgenda() && setAgenda(r))
+      .catch(() => {})
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [asesor])
+
+  function cambiarPreferencias(cambios) {
+    const nuevas = { ...preferencias, ...cambios }
+    setPreferencias(nuevas)
+    guardarPreferencias(nuevas)
+  }
 
   const valor = {
     sesion,
@@ -99,12 +141,17 @@ export function SesionProvider({ children }) {
     buscarLead: (id) => leads.find((l) => l.id === id) || otros[id],
     recordarLead: (lead) => setOtros((actuales) => ({ ...actuales, [lead.id]: lead })),
     cerrarSesion: () => supabase.auth.signOut(),
-    preferencias,
-    cambiarPreferencias: (cambios) => {
-      const nuevas = { ...preferencias, ...cambios }
-      setPreferencias(nuevas)
-      guardarPreferencias(nuevas)
+    // de quién se ve Mis leads, Alertas y Agenda (para un asesor, siempre lo suyo)
+    ver: {
+      esLider,
+      asesor,
+      miembros,
+      verOtros: esLider && asesor !== userId,
+      elegir: (valor) => cambiarPreferencias({ verAsesor: valor }),
+      nombreDe: (id) => (id === userId ? 'Vos' : miembros.find((m) => m.id === id)?.nombre || 'Otro asesor'),
     },
+    preferencias,
+    cambiarPreferencias,
     agregarLead: (lead) => setLeads((actuales) => [lead, ...actuales]),
   }
   return <SesionContext.Provider value={valor}>{children}</SesionContext.Provider>

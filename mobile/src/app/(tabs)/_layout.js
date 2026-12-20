@@ -9,8 +9,9 @@ import Icono from '../../components/Icono'
 export default function Pestanas() {
   const { c } = useTema()
   const abajo = useSafeAreaInsets().bottom
-  const { leads, agenda, config, userId } = useSesion()
-  const { total } = lodeHoy({ leads, agenda, config, userId })
+  const { leads, agenda, config, ver } = useSesion()
+  // el número de Alertas cuenta lo mismo que muestra esa pantalla
+  const { total } = lodeHoy({ leads, agenda, config, userId: ver.asesor })
 
   return (
     <Tabs
