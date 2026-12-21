@@ -35,6 +35,9 @@ Herramienta (solo lectura):
 Opcional, para probar:
   seed_equipo_demo.sql           equipo de prueba: líder + 3 asesores (contraseña Demo2026!) y ~40 contactos en todos los estados
   seed_equipo_demo_borrar.sql    borra ese equipo de prueba y sus usuarios
+  seed_demo_completa.sql         después del anterior: reemplaza los datos del equipo de prueba por un año
+                                 de datos (500 contactos, cierres, charlas, agenda y reportes) para la demo.
+                                 Se puede volver a correr: conviene hacerlo el día antes de presentar.
   seed_leads_ejemplo.sql         OPCIONAL: leads de ejemplo en tu equipo (cambiá el email adentro)
   chequeo_cierres.sql            solo lectura: tiene que dar 1, 1, 1, 3, 2
 
