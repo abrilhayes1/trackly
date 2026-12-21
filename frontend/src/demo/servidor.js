@@ -51,8 +51,22 @@ const exigirLider = (c, texto = 'Solo el líder puede hacer esto') => (exigirEqu
 const nombreDe = (id) => db.profiles.find((p) => p.id === id)?.nombre
 const conAsesor = (l) => ({ ...l, asesor: l.asesor_id ? { nombre: nombreDe(l.asesor_id) } : null })
 const leadDelEquipo = (c, id) => db.leads.find((l) => l.id === id && l.tenant_id === c.tenant) || error(404, 'Lead no encontrado')
-const historial = (leadId, texto, autor) =>
+// igual que en la base: si escribe alguien que no es el dueño, al dueño le llega un aviso
+function historial(leadId, texto, autor) {
   db.historial.push({ id: nuevoId(), lead_id: leadId, texto, autor_id: autor, created_at: ahora() })
+  const l = db.leads.find((x) => x.id === leadId)
+  if (!autor || !l?.asesor_id || l.asesor_id === autor) return
+  db.notificaciones.push({
+    id: nuevoId(),
+    tenant_id: l.tenant_id,
+    destinatario_id: l.asesor_id,
+    autor_id: autor,
+    lead_id: leadId,
+    texto: texto.slice(0, 300),
+    leida: false,
+    created_at: ahora(),
+  })
+}
 const puedeEditar = (c, l) => c.lider || (l.asesor_id === c.uid && l.estado !== 'vencido') || l.estado === 'vencido'
 const licenciasUsadas = (t) =>
   db.profiles.filter((p) => p.tenant_id === t && p.activo).length +
@@ -232,7 +246,6 @@ const rutasLeads = {
   },
   'POST /api/leads/:id/historial': (c, q, p, b) => {
     const l = leadDelEquipo(c, p.id)
-    if (!puedeEditar(c, l)) error(403, 'No tenés permiso para registrar actividad en este lead')
     const texto = String(b?.texto || '').trim()
     if (!texto) error(400, 'Escribí algo para registrar')
     historial(l.id, texto, c.uid)
@@ -687,6 +700,27 @@ const RUTAS = {
   'POST /api/reportes': reportes.crear,
   'PUT /api/reportes/:id': reportes.editar,
   'DELETE /api/reportes/:id': reportes.borrar,
+  'GET /api/notificaciones': (c) => {
+    exigirEquipo(c)
+    const mios = db.notificaciones.filter((n) => n.destinatario_id === c.uid).sort((a, b) => (a.created_at < b.created_at ? 1 : -1))
+    return {
+      noLeidas: mios.filter((n) => !n.leida).length,
+      avisos: mios.slice(0, 30).map((n) => ({
+        id: n.id,
+        texto: n.texto,
+        leida: n.leida,
+        created_at: n.created_at,
+        lead_id: n.lead_id,
+        autor: n.autor_id ? { nombre: nombreDe(n.autor_id) } : null,
+        lead: { nombre: db.leads.find((l) => l.id === n.lead_id)?.nombre },
+      })),
+    }
+  },
+  'POST /api/notificaciones/leidas': (c, q, p, b) => {
+    exigirEquipo(c)
+    db.notificaciones.filter((n) => n.destinatario_id === c.uid && (!b.ids || b.ids.includes(n.id))).forEach((n) => (n.leida = true))
+    return { noLeidas: db.notificaciones.filter((n) => n.destinatario_id === c.uid && !n.leida).length }
+  },
   'GET /api/plantillas': plantillas.lista,
   'POST /api/plantillas': plantillas.crear,
   'PUT /api/plantillas/:id': plantillas.editar,

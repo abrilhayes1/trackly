@@ -24,6 +24,8 @@
 --     vencidos de varios asesores y archivados.
 --   - Charlas de cada mes con invitados y asistencia, dos próximas, recordatorios de la agenda,
 --     reportes guardados (compartidos y privados) y plantillas de mensajes.
+--   - Notas de compañeros en contactos ajenos; si ya se corrió 21_notas_y_avisos.sql, cada dueño
+--     tiene sus avisos en la campanita.
 -- ============================================================
 do $$
 declare
@@ -477,7 +479,36 @@ begin
     end loop;
   end loop;
 
-  -- 5) Reportes guardados: los compartidos de la líder y algunos privados
+  -- 5) Notas de otros en contactos ajenos de los últimos días (con 21_notas_y_avisos.sql, al dueño le
+  --    llega el aviso)
+  for v_l in
+    select * from (values
+      (v_lider, v_martin, 'Lo vi muy decidido en la charla, cerralo esta semana.', 3),
+      (v_lucia, v_martin, 'Me llamó a mí por la beca: le dije que lo contactás vos.', 20),
+      (v_lider, v_diego, 'Acordate de pasarle el descuento de la feria.', 30),
+      (v_martin, v_diego, 'Su hermano se inscribió conmigo el año pasado, puede servir de referencia.', 52),
+      (v_diego, v_lucia, 'Escribió de nuevo por Instagram preguntando por la modalidad virtual.', 6)
+    ) t(autor, dueno, texto, horas)
+  loop
+    insert into lead_historial (lead_id, texto, autor_id, created_at)
+    select id, v_l.texto, v_l.autor, now() - make_interval(hours => v_l.horas)
+      from leads
+     where tenant_id = v_tenant and asesor_id = v_l.dueno and estado = 'activo' and ultimo_contacto is not null
+     order by ultimo_contacto desc
+     offset (v_l.horas % 3) limit 1;
+  end loop;
+  if to_regclass('public.notificaciones') is not null then
+    execute 'update notificaciones set leida = true, created_at = h.created_at
+               from lead_historial h
+              where h.lead_id = notificaciones.lead_id and h.texto = notificaciones.texto
+                and notificaciones.tenant_id = $1 and h.created_at < now() - interval ''1 day''' using v_tenant;
+    execute 'update notificaciones set created_at = h.created_at
+               from lead_historial h
+              where h.lead_id = notificaciones.lead_id and h.texto = notificaciones.texto
+                and notificaciones.tenant_id = $1' using v_tenant;
+  end if;
+
+  -- 6) Reportes guardados: los compartidos de la líder y algunos privados
   insert into reportes (tenant_id, nombre, definicion, creado_por, compartido) values
     (v_tenant, 'Conversión por origen',
      '{"medida": "tasa_conversion", "campoMedida": null, "agrupar": "origen", "campoAgrupar": null, "vista": "barras",
@@ -508,7 +539,7 @@ begin
      '{"medida": "tasa_conversion", "campoMedida": null, "agrupar": "origen", "campoAgrupar": null, "vista": "tabla",
        "filtros": {"dias": 365, "estados": [], "asesorId": "", "origen": "", "interes": "", "destacados": false}}', v_lucia, false);
 
-  -- 6) Plantillas de mensajes
+  -- 7) Plantillas de mensajes
   insert into plantillas (tenant_id, creado_por, compartida, nombre, canal, asunto, texto) values
     (v_tenant, v_lider, true, 'Primer contacto', 'ambos', 'Tu consulta en {equipo}',
      'Hola {nombre}, soy {mi_nombre} de {equipo}. Te escribo por tu consulta. ¿Te puedo llamar hoy?'),

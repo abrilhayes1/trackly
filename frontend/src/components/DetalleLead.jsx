@@ -298,7 +298,9 @@ export default function DetalleLead({ lead, userId, rol, miNombre, equipo, onCer
         {!esMio && (
           <div className="px-5 py-2.5 border-b text-[11px] bg-amber-bg border-amber-border text-amber-text">
             Este contacto está asignado a <strong>{nombreAsesor}</strong>.{' '}
-            {esLider ? 'Como líder del equipo podés modificarlo.' : 'Podés verlo, pero no modificarlo mientras esté vigente.'}
+            {esLider
+              ? 'Como líder del equipo podés modificarlo.'
+              : 'Podés verlo y dejarle notas (le llega un aviso), pero no modificarlo mientras esté vigente.'}
           </div>
         )}
 
@@ -588,27 +590,26 @@ export default function DetalleLead({ lead, userId, rol, miNombre, equipo, onCer
         </Seccion>
 
         <Seccion titulo="Historial" tour="tarjeta-historial">
-          {puedeEditar && (
-            <div className="flex gap-1.5 mb-3">
-              <input
-                value={entrada}
-                onChange={(e) => setEntrada(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') agregarEntrada()
-                }}
-                disabled={guardando}
-                placeholder="Registrá una interacción..."
-                className={`${inputClase} flex-1`}
-              />
-              <button
-                onClick={agregarEntrada}
-                disabled={guardando || !entrada.trim()}
-                className="text-[11px] font-medium px-3 py-1.5 rounded-md bg-accent text-white hover:bg-accent-dark disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                + Agregar
-              </button>
-            </div>
-          )}
+          {/* cualquiera del equipo puede dejar una nota; si el contacto es de otro, le llega un aviso */}
+          <div className="flex gap-1.5 mb-3">
+            <input
+              value={entrada}
+              onChange={(e) => setEntrada(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') agregarEntrada()
+              }}
+              disabled={guardando}
+              placeholder={esMio || !lead.asesor_id ? 'Registrá una interacción...' : `Dejale una nota a ${nombreAsesor.split(' ')[0]}...`}
+              className={`${inputClase} flex-1`}
+            />
+            <button
+              onClick={agregarEntrada}
+              disabled={guardando || !entrada.trim()}
+              className="text-[11px] font-medium px-3 py-1.5 rounded-md bg-accent text-white hover:bg-accent-dark disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              + Agregar
+            </button>
+          </div>
 
           {error && <p className="text-xs text-red-text bg-red-bg border border-red-border rounded-md px-3 py-2 mb-2">{error}</p>}
           {aviso && <p className="text-xs text-amber-text bg-amber-bg border border-amber-border rounded-md px-3 py-2 mb-2">{aviso}</p>}

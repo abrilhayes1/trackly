@@ -259,9 +259,9 @@ async function agregarHistorial(supabase, user, leadId, body) {
     .single();
 
   if (error) {
-    // 42501 = la RLS no te dejó insertar (el lead no es tuyo)
+    // 42501 = la RLS no te dejó insertar (el contacto no es de tu equipo)
     if (error.code === '42501') {
-      throw new ErrorHttp(403, 'No tenés permiso para registrar actividad en este lead');
+      throw new ErrorHttp(403, 'No podés dejar notas en este contacto');
     }
     throw new ErrorHttp(400, error.message);
   }

@@ -3,6 +3,7 @@ import { supabase } from './lib/supabaseClient'
 import { apiFetch } from './lib/api'
 import MisLeads from './pages/MisLeads'
 import AlertasHoy from './pages/AlertasHoy'
+import Avisos from './components/Avisos'
 // Mis leads y Alertas van en la carga inicial; el resto de las pantallas se descarga recién la
 // primera vez que se abre (la primera carga de la app es más liviana)
 const CasosCerrados = lazy(() => import('./pages/CasosCerrados'))
@@ -220,6 +221,11 @@ function App() {
     setLeadAbierto(lead)
   }
 
+  // desde un aviso: se busca en la lista de trabajo o se pide al servidor (ver arriba)
+  function abrirLeadPorId(id) {
+    setLeadPedido(id)
+  }
+
   function cerrarLead() {
     setLeadPedido(null)
     if (historialPropio.current) {
@@ -400,7 +406,9 @@ function App() {
               }
             />
             <main className="flex-1 min-w-0 bg-bg-primary">
-              <Topbar busqueda={busqueda} onBuscar={setBusqueda} />
+              <Topbar busqueda={busqueda} onBuscar={setBusqueda}>
+                <Avisos onAbrirLead={abrirLeadPorId} cambios={cambios} />
+              </Topbar>
               <AvisoInvitaciones
                 invitaciones={perfil?.invitaciones}
                 equipoActual={perfil?.tenants?.nombre}

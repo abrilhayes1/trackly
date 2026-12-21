@@ -59,3 +59,16 @@ export function numeroWhatsApp(telefono) {
   if (digitos.length !== 10 || digitos.startsWith('15')) return null
   return `549${digitos}`
 }
+
+// "recién", "hace 5 min", "hace 3 h", "ayer", "hace 4 días" o la fecha
+export function haceCuanto(iso, ahora = new Date()) {
+  const minutos = Math.floor((ahora - new Date(iso)) / 60000)
+  if (minutos < 1) return 'recién'
+  if (minutos < 60) return `hace ${minutos} min`
+  const horas = Math.floor(minutos / 60)
+  if (horas < 24) return `hace ${horas} h`
+  const dias = Math.floor(horas / 24)
+  if (dias === 1) return 'ayer'
+  if (dias < 7) return `hace ${dias} días`
+  return new Date(iso).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' })
+}

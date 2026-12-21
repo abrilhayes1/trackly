@@ -501,42 +501,43 @@ export default function TarjetaLead() {
         </Bloque>
       </ScrollView>
 
-      {(puedeEditar || puedeTomar) && (
-        <View
-          style={{
-            flexDirection: 'row',
-            gap: 10,
-            paddingHorizontal: 20,
-            paddingTop: 12,
-            paddingBottom: bottom + 12,
-            borderTopColor: c.borde,
-            borderTopWidth: 1,
-            backgroundColor: c.fondo,
-          }}
-        >
-          {puedeTomar ? (
+      {/* notas: cualquiera del equipo (si el contacto es de otro, le llega un aviso) */}
+      <View
+        style={{
+          flexDirection: 'row',
+          gap: 10,
+          paddingHorizontal: 20,
+          paddingTop: 12,
+          paddingBottom: bottom + 12,
+          borderTopColor: c.borde,
+          borderTopWidth: 1,
+          backgroundColor: c.fondo,
+        }}
+      >
+        {puedeTomar ? (
+          <Boton
+            texto={lead.estado === 'vencido' ? 'Reclamar lead' : 'Reactivar lead'}
+            onPress={tomar}
+            disabled={guardando}
+            style={{ flex: 1 }}
+          />
+        ) : (
+          <>
             <Boton
-              texto={lead.estado === 'vencido' ? 'Reclamar lead' : 'Reactivar lead'}
-              onPress={tomar}
-              disabled={guardando}
+              texto="Agregar nota"
               style={{ flex: 1 }}
+              tipo="secundario"
+              onPress={() => {
+                setError(null)
+                setHoja('nota')
+              }}
             />
-          ) : (
-            <>
-              <Boton
-                texto="Agregar nota"
-                style={{ flex: 1 }}
-                tipo="secundario"
-                onPress={() => {
-                  setError(null)
-                  setHoja('nota')
-                }}
-              />
-              {lead.estado === 'activo' && <Boton texto="Actualizar estado" onPress={() => setHoja('estado')} style={{ flex: 1 }} />}
-            </>
-          )}
-        </View>
-      )}
+            {puedeEditar && lead.estado === 'activo' && (
+              <Boton texto="Actualizar estado" onPress={() => setHoja('estado')} style={{ flex: 1 }} />
+            )}
+          </>
+        )}
+      </View>
 
       <ActualizarEstado
         lead={lead}
@@ -553,7 +554,11 @@ export default function TarjetaLead() {
         visible={hoja === 'nota'}
         onCerrar={() => setHoja(null)}
         titulo="Agregar nota"
-        subtitulo={lead.nombre}
+        subtitulo={
+          lead.asesor_id && lead.asesor_id !== userId && lead.asesor?.nombre
+            ? `${lead.nombre} · a ${lead.asesor.nombre.split(' ')[0]} le llega un aviso`
+            : lead.nombre
+        }
         pie={(cerrar) => (
           <Boton
             texto={guardando ? 'Guardando...' : 'Guardar nota'}

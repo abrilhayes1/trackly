@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { temaActual, aplicarTema, alCambiarTema } from '../lib/tema'
 
-export default function Topbar({ busqueda, onBuscar }) {
+export default function Topbar({ busqueda, onBuscar, children }) {
   const hoy = new Date()
     .toLocaleDateString('es-AR', {
       weekday: 'long',
@@ -57,6 +57,7 @@ export default function Topbar({ busqueda, onBuscar }) {
         )}
       </div>
       <span className="ml-auto text-[11px] text-text-secondary whitespace-nowrap">{fecha}</span>
+      {children}
       <button
         onClick={alternarTema}
         title={oscuro ? 'Pasar a modo claro' : 'Pasar a modo oscuro'}

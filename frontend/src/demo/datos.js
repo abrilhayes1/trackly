@@ -147,6 +147,7 @@ function generar() {
     notificados: [],
     plantillas: [],
     reportes: [],
+    notificaciones: [],
   }
 
   CONTACTOS.forEach(([q, nombre, estado, interes, ingreso, contacto, recordatorio, destacado, consulta], i) => {
@@ -331,13 +332,34 @@ function generar() {
     updated_at: hace(10),
   })
 
+  // notas de otros en contactos ajenos, con el aviso al dueño
+  ;[
+    ['Joaquín Acosta', IDS.lider, 'Lo vi muy decidido en la charla, cerralo esta semana.', 0.1],
+    ['Camila Ortiz', IDS.lucia, 'Me llamó a mí por la beca: le dije que la contactás vos.', 1.2],
+    ['Ignacio Benítez', IDS.martin, 'Su hermano estudia acá, puede servir como referencia.', 2],
+  ].forEach(([nombre, autor, texto, dias]) => {
+    const l = db.leads.find((x) => x.nombre === nombre)
+    if (!l) return
+    db.historial.push({ id: nuevoId(), lead_id: l.id, texto, autor_id: autor, created_at: hace(dias) })
+    db.notificaciones.push({
+      id: nuevoId(),
+      tenant_id: IDS.equipo,
+      destinatario_id: l.asesor_id,
+      autor_id: autor,
+      lead_id: l.id,
+      texto,
+      leida: dias > 1.5,
+      created_at: hace(dias),
+    })
+  })
+
   return db
 }
 
 function leer() {
   try {
     const guardado = sessionStorage.getItem(CLAVE)
-    if (guardado) return JSON.parse(guardado)
+    if (guardado) return { notificaciones: [], ...JSON.parse(guardado) }
   } catch {
     // sin almacenamiento: se arranca de cero
   }
