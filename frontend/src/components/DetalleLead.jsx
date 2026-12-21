@@ -25,6 +25,80 @@ function Pill({ children, clases = 'bg-bg-secondary text-text-secondary border-b
   return <span className={`text-[10px] px-2 py-0.5 rounded-full border ${clases}`}>{children}</span>
 }
 
+// copia un texto al portapapeles (con un plan B para navegadores sin acceso al portapapeles)
+async function copiarTexto(texto) {
+  try {
+    await navigator.clipboard.writeText(texto)
+    return true
+  } catch {
+    const campo = document.createElement('textarea')
+    campo.value = texto
+    campo.setAttribute('readonly', '')
+    campo.style.position = 'fixed'
+    campo.style.opacity = '0'
+    document.body.appendChild(campo)
+    campo.select()
+    const ok = document.execCommand('copy')
+    campo.remove()
+    return ok
+  }
+}
+
+// teléfono o email del contacto, con un botón para copiarlo
+function DatoContacto({ valor, tipo, children }) {
+  const [copiado, setCopiado] = useState(false)
+  useEffect(() => {
+    if (!copiado) return
+    const t = setTimeout(() => setCopiado(false), 1500)
+    return () => clearTimeout(t)
+  }, [copiado])
+
+  return (
+    <span className="inline-flex items-center gap-1.5 text-[13px] pl-3 pr-1 py-1 rounded-full border border-border-tertiary bg-bg-secondary text-text-primary max-w-full">
+      <span className="truncate">{valor}</span>
+      <button
+        type="button"
+        onClick={async () => setCopiado(await copiarTexto(valor))}
+        title={copiado ? 'Copiado' : `Copiar ${tipo}`}
+        aria-label={copiado ? 'Copiado' : `Copiar ${tipo}`}
+        className={`shrink-0 w-7 h-7 rounded-full inline-flex items-center justify-center ${
+          copiado ? 'text-green-text bg-green-bg' : 'text-text-tertiary hover:text-text-primary hover:bg-bg-primary'
+        }`}
+      >
+        {copiado ? (
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+        ) : (
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <rect x="9" y="9" width="12" height="12" rx="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+          </svg>
+        )}
+      </button>
+      {children}
+    </span>
+  )
+}
+
 export default function DetalleLead({ lead, userId, rol, miNombre, equipo, onCerrar, onCambio }) {
   const [historial, setHistorial] = useState([])
   const [cargandoHistorial, setCargandoHistorial] = useState(true)
@@ -242,28 +316,28 @@ export default function DetalleLead({ lead, userId, rol, miNombre, equipo, onCer
           <div className="bg-bg-secondary rounded-md px-3.5 py-2.5 text-xs text-text-secondary leading-relaxed">
             {lead.consulta || 'Sin consulta registrada.'}
           </div>
-          <div className="flex flex-wrap items-center gap-1.5 mt-2">
-            {lead.telefono && <Pill>{lead.telefono}</Pill>}
+          <div className="flex flex-wrap items-center gap-2 mt-2.5">
+            {lead.telefono && <DatoContacto valor={lead.telefono} tipo="teléfono" />}
             {emails.map((email) => (
-              <Pill key={email}>
-                {email}
+              <DatoContacto key={email} valor={email} tipo="email">
                 {puedeEditar && (
                   <button
                     onClick={() => quitarEmail(email)}
                     disabled={guardando}
                     title="Quitar este email"
-                    className="ml-1 text-text-tertiary hover:text-red-text disabled:opacity-50"
+                    aria-label="Quitar este email"
+                    className="shrink-0 w-7 h-7 -ml-1 rounded-full inline-flex items-center justify-center text-base text-text-tertiary hover:text-red-text hover:bg-bg-primary disabled:opacity-50"
                   >
                     ×
                   </button>
                 )}
-              </Pill>
+              </DatoContacto>
             ))}
             {puedeEditar &&
               (nuevoEmail === null ? (
                 <button
                   onClick={() => setNuevoEmail('')}
-                  className="text-[10px] px-2 py-0.5 rounded-full border border-dashed border-border-secondary text-text-secondary hover:text-text-primary"
+                  className="text-[13px] px-3 py-1.5 rounded-full border border-dashed border-border-secondary text-text-secondary hover:text-text-primary"
                 >
                   + email
                 </button>
@@ -281,7 +355,7 @@ export default function DetalleLead({ lead, userId, rol, miNombre, equipo, onCer
                       }
                     }}
                     placeholder="otro@email.com"
-                    className="text-[11px] px-2 py-0.5 rounded-full border border-border-secondary bg-bg-secondary text-text-primary focus:outline-none focus:border-accent w-44"
+                    className="text-[13px] px-3 py-1.5 rounded-full border border-border-secondary bg-bg-secondary text-text-primary focus:outline-none focus:border-accent w-56"
                   />
                   <button type="submit" disabled={guardando} className="text-[11px] font-medium text-accent disabled:opacity-50">
                     Agregar
