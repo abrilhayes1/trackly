@@ -1,4 +1,4 @@
-// Elegir día (los próximos días, en chips; 14 si no se indica otra cantidad) y hora (HH:MM). Igual en Android, iPhone y la versión web.
+// Elegir día (los próximos días, en chips; 14 si no se indica otra cantidad) y hora (HH:MM).
 import { ScrollView, View } from 'react-native'
 import { useTema } from '../lib/tema'
 import { fechaLocal } from '../lib/compartido'

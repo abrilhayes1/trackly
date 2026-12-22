@@ -16,8 +16,7 @@ const Charlas = lazy(() => import('./pages/Charlas'))
 const Estadisticas = lazy(() => import('./pages/Estadisticas'))
 const Perfil = lazy(() => import('./pages/Perfil'))
 const Landing = lazy(() => import('./pages/Landing'))
-// los recorridos guiados se descargan aparte (no van en el prototipo de la tesis, salvo para probarlos
-// con VITE_TUTORIALES_EN_DEMO=1)
+// los recorridos guiados se descargan aparte (en el modo demo, solo con VITE_TUTORIALES_EN_DEMO=1)
 const Tutoriales = lazy(() => import('./components/Tutoriales'))
 const CON_TUTORIALES = import.meta.env.MODE !== 'demo' || import.meta.env.VITE_TUTORIALES_EN_DEMO === '1'
 import Login from './pages/Login'
@@ -276,9 +275,7 @@ function App() {
     return vigilarActividad(cerrarPorInactividad)
   }, [userId, cerrarPorInactividad])
 
-  // tutoriales ya vistos: los del perfil (20_tutoriales.sql) más los guardados en este navegador,
-  // así funciona aunque la base todavía no tenga la columna
-  // (lo del navegador se lee en cada render; marcados solo sirve para volver a dibujar al cambiarlo)
+  // tutoriales vistos: los del perfil más los guardados en este navegador
   const [, setMarcados] = useState(0)
   const tutorialesVistos = unirVistos(perfil?.tutoriales_vistos, userId ? vistosEnNavegador(userId) : [])
 
@@ -387,8 +384,7 @@ function App() {
     const textoBusqueda = busqueda.trim()
     const buscando = textoBusqueda.length >= 2
 
-    // la web es de escritorio (el celular lo cubre la app mobile): en una ventana más angosta que
-    // 1024 px se desplaza hacia el costado en vez de aplastarse
+    // la web es de escritorio: en una ventana de menos de 1024 px se desplaza en vez de aplastarse
     const contextoConfig = { config: tieneEquipo ? configEquipo : null, recargar: () => setRecargasConfig((n) => n + 1) }
 
     return (

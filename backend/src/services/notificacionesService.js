@@ -1,11 +1,11 @@
-// Avisos de cada usuario (21_notas_y_avisos.sql). Los crea la base cuando alguien escribe en el
-// historial de un contacto ajeno; la RLS hace que cada uno vea y marque solo los suyos.
+// Avisos de cada usuario. Los crea la base (trigger avisar_al_dueno); la RLS hace que cada uno
+// vea y marque solo los suyos.
 const { ErrorHttp, lanzarSiError } = require('../lib/errores');
 
 const ULTIMOS = 30;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// si todavía no se corrió el script 21, no hay avisos (en vez de un error en cada pantalla)
+// si la tabla no existe, no hay avisos (en vez de un error en cada pantalla)
 const faltaLaTabla = (error) => error && ['42P01', 'PGRST205'].includes(error.code);
 
 async function contarNoLeidas(supabase) {

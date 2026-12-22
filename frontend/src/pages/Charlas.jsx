@@ -1,5 +1,5 @@
 // Charlas / eventos (RF29 a RF34 · CU08, CU13): el líder crea, edita y elimina; todo el equipo
-// invita a sus contactos y registra la asistencia. Sigue la vista de charlas del prototipo.
+// invita a sus contactos y registra la asistencia.
 import { useEffect, useState } from 'react'
 import { apiFetch } from '../lib/api'
 import { iniciales } from '../lib/formato'

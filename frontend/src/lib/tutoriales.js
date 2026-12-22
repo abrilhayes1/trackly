@@ -1,11 +1,8 @@
-// Recorridos guiados de la web: uno corto al entrar por primera vez (Mis leads) y uno chico la
-// primera vez que se abre cada pantalla. Cada paso señala un elemento marcado con data-tour="..."
-// (si no hay elemento, el globo aparece en el centro). Los pasos con soloLider no se le muestran al asesor.
-// Pasos interactivos: con tocar: true el recorrido espera a que la persona toque ese elemento (por ejemplo,
-// el botón de lead nuevo) y sigue explicando lo que se abrió; esos pasos siguientes llevan despues: true
-// porque su elemento todavía no existe cuando arranca el recorrido.
-// Abrir la tarjeta de un contacto por primera vez muestra el tutorial 'tarjeta'.
-// Qué tutoriales vio cada persona se guarda en su perfil (20_tutoriales.sql) y, por las dudas, en el navegador.
+// Recorridos guiados de la web: uno al entrar por primera vez y uno la primera vez que se abre cada
+// pantalla. Cada paso señala un elemento con data-tour="..." (si no está, el globo va al centro).
+// soloLider: no se le muestra al asesor. tocar: espera a que la persona toque ese elemento.
+// despues: el elemento aparece recién después de tocar algo.
+// Los vistos se guardan en el perfil y, por las dudas, en el navegador.
 
 // qué tutorial corresponde a cada pantalla
 const DE_VISTA = {

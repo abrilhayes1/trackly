@@ -19,8 +19,7 @@ function fotoDeGoogle(user) {
   return typeof url === 'string' && url.startsWith('https://lh3.googleusercontent.com/') ? url : null;
 }
 
-// Invitaciones de otros equipos para el usuario logueado. Si la base todavía no tiene la función
-// (falta correr 19_licencias.sql), no hay invitaciones y el resto sigue andando.
+// Invitaciones de otros equipos para el usuario logueado (lista vacía si la base no tiene la función).
 async function misInvitaciones(supabase) {
   const { data, error } = await supabase.rpc('mis_invitaciones');
   return error ? [] : data || [];
@@ -131,7 +130,7 @@ async function quitarFoto(supabase, user) {
   return buscarPerfil(supabase, user);
 }
 
-// Tutoriales de la web (20_tutoriales.sql): marcar uno como visto o volver a verlos todos.
+// Tutoriales de la web: marcar uno como visto o volver a verlos todos.
 // Devuelven la lista de tutoriales vistos.
 async function marcarTutorial(supabase, body) {
   const clave = typeof body?.clave === 'string' ? body.clave : '';

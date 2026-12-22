@@ -1,6 +1,5 @@
 // Estadísticas (RF37 · CU11): leads por origen, distribución por interés, evolución semanal y tasa
 // de contacto. El asesor ve lo suyo; el líder, todo el equipo con filtro por asesor.
-// Gráficos de una sola serie en el color de acento, con tooltip al pasar el mouse y vista de tabla.
 import { useEffect, useMemo, useState } from 'react'
 import { TarjetaGrafico as Tarjeta, Barras, Columnas } from '../components/Graficos'
 import { useTooltip } from '../lib/useTooltip'

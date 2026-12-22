@@ -1,7 +1,6 @@
 const { ErrorHttp } = require('../lib/errores');
 
-// Único lugar donde un error se convierte en respuesta.
-// Va al final de index.js, después de todas las rutas.
+// Único lugar donde un error se convierte en respuesta (va al final de app.js).
 function manejarErrores(err, req, res, next) {
   if (res.headersSent) return next(err);
 

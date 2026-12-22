@@ -2,7 +2,7 @@
 // (sus leads siguen a su nombre hasta que se reasignan) o ser "histórico": la persona se fue a otro
 // equipo y su perfil quedó acá para el historial.
 
-// antes de correr 19_licencias.sql los perfiles no traen "activo": se toman como activos
+// si el perfil no trae "activo", se lo toma como activo
 export const estaActivo = (m) => m?.activo !== false
 
 export const miembrosActivos = (miembros = []) => miembros.filter(estaActivo)

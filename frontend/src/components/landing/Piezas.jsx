@@ -1,5 +1,4 @@
-// Piezas de la interfaz de Trackly en miniatura, para las demostraciones de la landing. Usan los
-// mismos colores y formas que la app (no son capturas: así se ven nítidas y se pueden animar).
+// Piezas de la interfaz en miniatura para la landing (no son capturas: se ven nítidas y se animan).
 import Logo from '../Logo'
 
 export const Punto = ({ color }) => <span className={`w-2 h-2 rounded-full shrink-0 ${color}`} />

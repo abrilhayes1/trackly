@@ -1,6 +1,5 @@
-// Demostraciones animadas de la landing. Cada una muestra en pocos segundos lo que hace Trackly:
-// la escena principal (un lead que se atiende y pasa de "Por vencer" a "Al día") y una por cada
-// función. Las que se repiten solo corren mientras se ven, y con "reducir movimiento" quedan quietas.
+// Demostraciones animadas de la landing. Las que se repiten solo corren mientras se ven, y con
+// "reducir movimiento" quedan quietas.
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, LayoutGroup, animate, motion, useInView, useReducedMotion } from 'motion/react'
 import { Cursor, FilaLead, Icono, Pastilla, TituloSeccion, Ventana } from './Piezas'

@@ -1,6 +1,5 @@
-// "¿Cuántas oportunidades se te escapan?": con los leads que entran por mes, cuántos quedan sin
-// seguimiento y cuántos suelen cerrarse, estima lo que se pierde por falta de aviso. Es una cuenta
-// simple y está dicho así: una estimación con los números que pone cada uno.
+// Calculadora de la landing: estima cuántas oportunidades se pierden por falta de seguimiento,
+// con los números que pone cada uno.
 import { useEffect, useRef, useState } from 'react'
 import { animate, useReducedMotion } from 'motion/react'
 

@@ -1,5 +1,4 @@
-// Todo lo que se toca se achica un poco al apretarlo (0,97) y vuelve rápido: confirma que la app
-// registró el toque. Animación corta y con ease-out, en el hilo nativo.
+// Lo que se toca se achica un poco al apretarlo (0,97) y vuelve: confirma el toque.
 import { useRef } from 'react'
 import { Animated, Easing, Pressable } from 'react-native'
 

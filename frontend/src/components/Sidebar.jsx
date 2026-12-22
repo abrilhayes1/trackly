@@ -84,7 +84,7 @@ const iconos = {
 const etiquetaRol = { lider: 'Líder de equipo', asesor: 'Asesor comercial' }
 
 // habilitado = la pantalla existe y se puede abrir; activo = es la que se está viendo
-// colores de los contadores, como en el prototipo
+// colores de los contadores
 const estiloBadge = {
   rojo: 'bg-red-bg text-urgent-red',
   gris: 'bg-bg-secondary text-text-secondary border border-border-tertiary',

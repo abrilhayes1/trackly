@@ -1,10 +1,8 @@
 const { createClient } = require('@supabase/supabase-js');
 require('dotenv').config();
 
-// Cliente solo para validar tokens. getClaims revisa la firma del token con la clave pública del
-// proyecto (se descarga una vez y queda guardada 10 minutos), así no hay que preguntarle a Supabase
-// en cada pedido. Si el proyecto usa la clave secreta vieja (HS256), getClaims le pregunta a
-// Supabase como antes, así que funciona igual en los dos casos.
+// Cliente solo para validar tokens: getClaims verifica la firma con la clave pública del proyecto
+// (queda guardada 10 minutos), sin consultar a Supabase en cada pedido.
 let verificador = null;
 function obtenerVerificador() {
   verificador ??= createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY, {

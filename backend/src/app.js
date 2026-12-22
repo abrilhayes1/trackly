@@ -6,26 +6,24 @@ const { encabezados, limitarPedidos } = require('./middleware/seguridad');
 
 const app = express();
 
-// Railway y Render ponen un proxy adelante: así req.ip es la IP real de quien hace el pedido
+// Render pone un proxy adelante: así req.ip es la IP real de quien pide
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.use(encabezados);
 
-// en producción solo se aceptan pedidos desde el frontend publicado (FRONTEND_URL, separadas por coma
-// si hay más de una); sin esa variable, como en desarrollo, se acepta cualquier origen
+// en producción solo se aceptan pedidos desde FRONTEND_URL; sin esa variable, desde cualquier origen
 const origenes = (process.env.FRONTEND_URL || '')
   .split(',')
   .map((o) => o.trim().replace(/\/$/, ''))
   .filter(Boolean);
 app.use(cors(origenes.length ? { origin: origenes } : undefined));
 
-// 1.000 pedidos por minuto por IP: alcanza para un equipo entero trabajando desde la misma red (en
-// una oficina suelen salir todos con la misma IP), pero corta a quien intente saturar el servidor
+// 1.000 pedidos por minuto por IP (en una oficina todos salen con la misma IP)
 app.use('/api', limitarPedidos({ maximo: 1000 }));
 // 1 MB alcanza para una tanda de importación de contactos (500 filas)
 app.use(express.json({ limit: '1mb' }));
 
-// la raíz no es una página: avisa dónde está la API (así no aparece "Cannot GET /")
+// la raíz avisa dónde está la API
 app.get('/', (req, res) => {
   res.json({ servicio: 'API de Trackly', estado: '/api/health' });
 });

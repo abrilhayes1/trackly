@@ -9,7 +9,7 @@ export function iniciales(nombre) {
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
 
-// "5 oct 2026 · 14:30", igual que en el prototipo y en cualquier navegador
+// "5 oct 2026 · 14:30" (formato fijo, igual en cualquier navegador)
 export function fechaHoraCorta(iso) {
   const d = new Date(iso)
   const dos = (n) => String(n).padStart(2, '0')

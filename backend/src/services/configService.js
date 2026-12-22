@@ -19,10 +19,9 @@ async function guardar(supabase, body) {
 // Miembros del equipo (activos, desactivados e históricos), invitaciones pendientes y licencias
 async function equipo(supabase) {
   const [miembros, invitaciones, equipoActual] = await Promise.all([
-    // con '*' sigue andando aunque todavía no se haya corrido 14_perfil.sql (avatar_url)
     supabase.from('profiles').select('*').order('nombre'),
     supabase.from('invitaciones').select('id, email, rol, created_at').is('aceptada_at', null).order('created_at', { ascending: false }),
-    // la regla de la base solo deja ver el equipo propio; con '*' anda antes de 19_licencias.sql
+    // la RLS solo deja ver el equipo propio
     supabase.from('tenants').select('*').limit(1),
   ]);
 

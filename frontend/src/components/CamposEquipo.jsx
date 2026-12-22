@@ -1,4 +1,4 @@
-// Piezas de formulario del onboarding y de la configuración del equipo (estilo del prototipo).
+// Piezas de formulario del onboarding y de la configuración del equipo.
 import { useState } from 'react'
 import { PLAZOS } from '../lib/configEquipo'
 

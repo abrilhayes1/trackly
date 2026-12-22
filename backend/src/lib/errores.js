@@ -7,9 +7,8 @@ class ErrorHttp extends Error {
   }
 }
 
-// Los mensajes que escribimos nosotros (en las funciones SQL y en el backend) están en castellano y
-// se muestran tal cual. Los que genera Postgres, PostgREST o Storage están en inglés y son técnicos:
-// esos se registran en el servidor y al usuario le llega un texto claro según el código del error.
+// Nuestros mensajes (en castellano) se muestran tal cual. Los técnicos de Postgres o Supabase
+// se registran en el servidor y al usuario le llega un texto claro según el código.
 const TECNICO =
   /violates|permission denied|duplicate key|invalid input|null value|does not exist|not found|syntax error|column|relation|schema cache|JSON|fetch failed|ECONN|timeout|could not|bucket|resource|exceeded|payload|PGRST/i;
 const SIN_CONEXION = /fetch failed|ECONN|timeout/i;

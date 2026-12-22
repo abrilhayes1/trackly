@@ -1,5 +1,4 @@
-// Logo de Trackly: en modo claro las letras van en azul oscuro y en modo oscuro en violeta (con el
-// ícono un poco más luminoso). Están las dos imágenes y index.css muestra la que corresponde al tema.
+// Logo: una imagen para el modo claro y otra para el oscuro; index.css muestra la que corresponde.
 export default function Logo({ alto = 'h-7', className = '' }) {
   return (
     <span className={`inline-flex ${className}`}>

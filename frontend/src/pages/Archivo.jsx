@@ -12,7 +12,7 @@ function primerNombre(nombre) {
   return (nombre || '').split(' ')[0]
 }
 
-// como en el prototipo: el filtro de interés se marca en oscuro y el de asesor en violeta
+// el filtro de interés se marca en oscuro y el de asesor en violeta
 function Chip({ activo, onClick, children, conAvatar = false, oscuro = false, tour }) {
   const colorActivo = oscuro ? 'bg-text-primary text-bg-primary border-text-primary' : 'bg-accent text-white border-accent'
   return (
@@ -28,7 +28,7 @@ function Chip({ activo, onClick, children, conAvatar = false, oscuro = false, to
   )
 }
 
-// pestaña como las del panel del prototipo (.ltab): subrayada en violeta y con contador
+// pestaña subrayada en violeta y con contador
 function Pestana({ activa, onClick, children, cantidad, tour }) {
   return (
     <button
@@ -271,7 +271,7 @@ export default function Archivo({ userId, rol, onAbrirLead, cambios, onCambio })
                     {!esLider && !esMio && lead.asesor?.nombre ? ` · de ${primerNombre(lead.asesor.nombre)}` : ''}
                   </div>
                 </div>
-                {/* el líder ve de quién era cada lead con su avatar, como en el prototipo */}
+                {/* el líder ve de quién era cada lead */}
                 {esLider && lead.asesor?.nombre && (
                   <span className="inline-flex items-center gap-1.5 shrink-0">
                     <span className="w-5 h-5 rounded-full bg-avatar-bg text-avatar-text inline-flex items-center justify-center text-[8px] font-semibold">

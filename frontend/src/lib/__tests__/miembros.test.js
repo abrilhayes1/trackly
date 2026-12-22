@@ -17,7 +17,7 @@ import { recordatoriosDeLeads } from '../agenda'
 const ana = { id: 'a', nombre: 'Ana', activo: true }
 const beto = { id: 'b', nombre: 'Beto', activo: false }
 const caro = { id: 'c', nombre: 'Caro', activo: false, historico: true }
-const viejo = { id: 'v', nombre: 'Sin columna' } // perfil de antes de 19_licencias.sql
+const viejo = { id: 'v', nombre: 'Sin columna' } // perfil sin la columna "activo"
 
 describe('miembros y licencias', () => {
   it('toma como activo a quien no trae la columna', () => {

@@ -10,7 +10,7 @@ const MAX_POR_PAGINA = 100;
 // - ?limite=30&desde=0 (y ?asesor=<id> para el líder): una página para "Casos exitosos" y
 //   "Cerrados perdidos", del más nuevo al más viejo; devuelve { cierres, hayMas }.
 //   Con ?q=texto busca por nombre, teléfono o email del contacto.
-// - sin nada: todos con el lead (como antes).
+// - sin nada: todos, con su lead.
 async function listar(supabase, { tipo, campos, limite, desde, asesor, q } = {}) {
   const filtrarTipo = (consulta) => (tipo === 'ganado' || tipo === 'perdido' ? consulta.eq('tipo', tipo) : consulta);
 

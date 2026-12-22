@@ -1,6 +1,5 @@
-// Validación y armado de la configuración del equipo, compartida por el onboarding y la pantalla
-// de configuración. La base vuelve a validar todo (validar_config_equipo); acá se arma el objeto
-// con los nombres de columna y se dan mensajes claros antes de llegar a la base.
+// Valida y arma la configuración del equipo (onboarding y Configuración).
+// La base vuelve a validar todo; acá se dan mensajes claros antes de llegar a ella.
 const { ErrorHttp, lanzarSiError } = require('./errores');
 
 const RUBROS = ['educacion', 'salud', 'servicios', 'tecnologia', 'otro'];
@@ -69,8 +68,7 @@ function limpiarEmails(lista) {
   return emails;
 }
 
-// Errores de las funciones de la base → respuesta HTTP
-// (se mantiene por compatibilidad: ahora lanzarSiError ya elige el código HTTP y el mensaje)
+// errores de las funciones de la base → respuesta HTTP
 function lanzarErrorDeBase(error) {
   lanzarSiError(error);
 }

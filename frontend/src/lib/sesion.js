@@ -1,7 +1,7 @@
 // Cierre de sesión por inactividad (RNF01): si pasan HORAS_INACTIVIDAD sin usar la app, hay que
 // volver a ingresar. La última actividad se guarda en el navegador, así cuenta para todas las
 // pestañas y también cuando se cierra el navegador y se vuelve a abrir al otro día.
-// (Supabase deja la sesión abierta sin límite; el límite por tiempo de Supabase es de los planes pagos.)
+// (Supabase no limita la duración de la sesión en el plan gratuito.)
 const CLAVE = 'trackly-ultima-actividad'
 export const HORAS_INACTIVIDAD = 8
 const LIMITE_MS = HORAS_INACTIVIDAD * 60 * 60 * 1000

@@ -53,6 +53,6 @@ export function useVerAsesor(rol, userId) {
   // si la persona elegida ya no está en el equipo, se ve todo el equipo
   const valido = elegido === TODO_EL_EQUIPO || elegido === userId || miembros.some((m) => m.id === elegido)
   const asesor = !esLider ? userId : valido ? elegido : TODO_EL_EQUIPO
-  // mientras no se sepa quién es el usuario, un asesor no ve nada (igual que antes)
+  // mientras no se sepa quién es el usuario, un asesor no ve nada
   return { esLider, asesor, elegir, miembros, verOtros: esLider && asesor !== userId }
 }

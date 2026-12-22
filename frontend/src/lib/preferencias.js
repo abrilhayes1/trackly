@@ -72,7 +72,7 @@ export const DIAS_SEMANA = [
   { valor: 0, etiqueta: 'Dom' },
 ]
 export function agendaDiasOcultos() {
-  // quien había elegido "ocultar sábados y domingos" (versión anterior) arranca con esos dos
+  // quien había elegido "ocultar sábados y domingos" arranca con esos dos
   const anterior = leer('trackly-agenda-sin-finde', false, (v) => typeof v === 'boolean')
   return leer(
     'trackly-agenda-dias-ocultos',

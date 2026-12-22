@@ -1,5 +1,4 @@
-// Recibe el pedido HTTP, llama al servicio y arma la respuesta.
-// Si el servicio lanza un error, Express lo pasa solo al middleware de errores.
+// Recibe el pedido, llama al servicio y responde. Los errores los maneja middleware/errores.js.
 const leadsService = require('../services/leadsService');
 
 async function listar(req, res) {

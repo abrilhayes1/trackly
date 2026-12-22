@@ -1,8 +1,5 @@
-// Landing (la página de bienvenida antes de entrar): qué hace Trackly, con la interfaz real en
-// miniatura y animaciones de Motion. Pide crear la cuenta solo arriba y al final. El movimiento
-// principal es la escena de arriba (un lead que se
-// atiende y pasa a "Al día"); cada función tiene su propia demostración. Con "reducir movimiento"
-// del sistema, todo queda quieto (MotionConfig reducedMotion="user").
+// Landing: qué hace Trackly, con la interfaz en miniatura y animaciones (Motion).
+// Con "reducir movimiento" del sistema, todo queda quieto (MotionConfig reducedMotion="user").
 import { useState } from 'react'
 import { AnimatePresence, MotionConfig, motion, useScroll, useMotionValueEvent } from 'motion/react'
 import {

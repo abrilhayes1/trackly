@@ -1,7 +1,5 @@
-// Muestra el tutorial de la pantalla abierta (o de la tarjeta de un contacto) si la persona todavía no lo
-// vio: oscurece la pantalla, ilumina cada elemento y explica para qué sirve. En los pasos interactivos
-// espera a que toque el botón iluminado y sigue explicando lo que se abrió. Al terminarlo o cerrarlo,
-// queda marcado como visto.
+// Tutorial de la pantalla abierta (o de la tarjeta de un contacto) la primera vez que se ve: ilumina
+// cada elemento y explica para qué sirve. En los pasos interactivos espera a que toque el botón.
 import { useEffect, useRef } from 'react'
 import { driver } from 'driver.js'
 import 'driver.js/dist/driver.css'
@@ -62,8 +60,7 @@ export default function Tutoriales({ vista, tarjetaAbierta, rol, vistos, listo, 
       clearInterval(revisar)
       if (cancelado || activo.current) return
 
-      // los pasos cuyo elemento no está (por ejemplo, el filtro si el equipo tiene una sola persona) se saltean
-      // (y si falta un botón para tocar, también lo que se iba a explicar después de tocarlo)
+      // se saltean los pasos cuyo elemento no está (y, si falta un botón para tocar, lo que venía después)
       let falta = false
       const disponibles = pasos.filter((p) => {
         if (p.despues) return !falta

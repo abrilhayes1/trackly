@@ -1,6 +1,5 @@
-// Hoja que sube desde abajo (Actualizar estado, nota, lead nuevo, recordatorio...). El fondo se
-// oscurece con un fundido y la hoja entra con la curva de cajón de iOS (pautas de diseño); se cierra
-// tocando afuera, con "Cancelar" o deslizándola hacia abajo (alcanza con un movimiento rápido).
+// Hoja que sube desde abajo (estado, nota, lead nuevo, recordatorio...). Se cierra tocando afuera,
+// con "Cancelar" o deslizándola hacia abajo.
 import { useEffect, useRef } from 'react'
 import { Animated, Easing, KeyboardAvoidingView, Modal, PanResponder, Platform, Pressable, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'

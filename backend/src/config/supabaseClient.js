@@ -8,8 +8,7 @@ if (!supabaseUrl || !supabaseAnonKey) {
   throw new Error('Faltan las variables SUPABASE_URL o SUPABASE_ANON_KEY en el .env');
 }
 
-// Cliente "básico" — lo vamos a usar más adelante para crear
-// un cliente distinto por cada request, con el token del usuario logueado
+// cliente de Supabase con el token del usuario (la base aplica la RLS con su identidad)
 function crearClienteConToken(token) {
   return createClient(supabaseUrl, supabaseAnonKey, {
     global: {
