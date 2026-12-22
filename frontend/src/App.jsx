@@ -221,6 +221,8 @@ function App() {
     setLeadAbierto(lead)
   }
 
+  const recargarLista = useCallback(() => setRecargasLista((n) => n + 1), [])
+
   // desde un aviso: se busca en la lista de trabajo o se pide al servidor (ver arriba)
   function abrirLeadPorId(id) {
     setLeadPedido(id)
@@ -407,7 +409,7 @@ function App() {
             />
             <main className="flex-1 min-w-0 bg-bg-primary">
               <Topbar busqueda={busqueda} onBuscar={setBusqueda}>
-                <Avisos onAbrirLead={abrirLeadPorId} cambios={cambios} />
+                <Avisos onAbrirLead={abrirLeadPorId} onVerLeads={() => navegar('leads')} onNuevos={recargarLista} cambios={cambios} />
               </Topbar>
               <AvisoInvitaciones
                 invitaciones={perfil?.invitaciones}

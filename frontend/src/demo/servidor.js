@@ -56,13 +56,31 @@ function historial(leadId, texto, autor) {
   db.historial.push({ id: nuevoId(), lead_id: leadId, texto, autor_id: autor, created_at: ahora() })
   const l = db.leads.find((x) => x.id === leadId)
   if (!autor || !l?.asesor_id || l.asesor_id === autor) return
+  const tipo = /^(Asignado a |Reasignado de )/.test(texto) ? 'asignado' : texto.startsWith('Importado desde') ? 'importados' : 'nota'
+  if (tipo === 'importados') {
+    const previo = db.notificaciones.find(
+      (n) => n.destinatario_id === l.asesor_id && n.autor_id === autor && n.tipo === 'importados' && !n.leida,
+    )
+    if (previo) {
+      previo.cantidad += 1
+      previo.created_at = ahora()
+      return
+    }
+  }
   db.notificaciones.push({
     id: nuevoId(),
     tenant_id: l.tenant_id,
     destinatario_id: l.asesor_id,
     autor_id: autor,
-    lead_id: leadId,
-    texto: texto.slice(0, 300),
+    lead_id: tipo === 'importados' ? null : leadId,
+    tipo,
+    cantidad: 1,
+    texto: (tipo === 'asignado'
+      ? l.consulta || texto
+      : tipo === 'importados'
+        ? 'Desde una planilla. Los vas a ver en Mis leads.'
+        : texto
+    ).slice(0, 300),
     leida: false,
     created_at: ahora(),
   })
@@ -707,12 +725,14 @@ const RUTAS = {
       noLeidas: mios.filter((n) => !n.leida).length,
       avisos: mios.slice(0, 30).map((n) => ({
         id: n.id,
+        tipo: n.tipo || 'nota',
+        cantidad: n.cantidad || 1,
         texto: n.texto,
         leida: n.leida,
         created_at: n.created_at,
         lead_id: n.lead_id,
         autor: n.autor_id ? { nombre: nombreDe(n.autor_id) } : null,
-        lead: { nombre: db.leads.find((l) => l.id === n.lead_id)?.nombre },
+        lead: n.lead_id ? { nombre: db.leads.find((l) => l.id === n.lead_id)?.nombre } : null,
       })),
     }
   },

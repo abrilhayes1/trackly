@@ -1,4 +1,4 @@
-// Campanita de avisos: muestra cuando alguien escribe en el historial de un contacto tuyo.
+// Campanita de avisos: cuando alguien escribe en un contacto tuyo o te asignan contactos.
 // Se actualiza cada minuto y al volver a la pestaña.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { apiFetch } from '../lib/api'
@@ -6,16 +6,43 @@ import { haceCuanto } from '../lib/formato'
 
 const CADA_MS = 60 * 1000
 
-export default function Avisos({ onAbrirLead, cambios }) {
+// la primera línea de cada aviso, según el tipo
+function titulo(a) {
+  const quien = a.autor?.nombre?.split(' ')[0] || 'Alguien'
+  const lead = a.lead?.nombre || 'un contacto'
+  if (a.tipo === 'importados') {
+    return (
+      <>
+        <strong className="font-semibold">{quien}</strong> te asignó{' '}
+        <strong className="font-semibold">{a.cantidad === 1 ? '1 contacto' : `${a.cantidad} contactos`}</strong>
+      </>
+    )
+  }
+  return (
+    <>
+      <strong className="font-semibold">{quien}</strong> {a.tipo === 'asignado' ? 'te asignó a' : 'escribió en'}{' '}
+      <strong className="font-semibold">{lead}</strong>
+    </>
+  )
+}
+
+export default function Avisos({ onAbrirLead, onVerLeads, onNuevos, cambios }) {
   const [datos, setDatos] = useState({ noLeidas: 0, avisos: [] })
   const [abierto, setAbierto] = useState(false)
   const caja = useRef(null)
+  const ultimo = useRef(null)
 
+  // si llegó un aviso nuevo, la lista de contactos se recarga (puede haber uno asignado)
   const cargar = useCallback(() => {
     apiFetch('/api/notificaciones')
-      .then(setDatos)
+      .then((d) => {
+        const masNuevo = d.avisos[0]?.created_at ?? null
+        if (ultimo.current !== null && masNuevo && masNuevo > ultimo.current) onNuevos?.()
+        ultimo.current = masNuevo ?? ''
+        setDatos(d)
+      })
       .catch(() => {})
-  }, [])
+  }, [onNuevos])
 
   useEffect(() => {
     cargar()
@@ -58,6 +85,7 @@ export default function Avisos({ onAbrirLead, cambios }) {
     if (!aviso.leida) marcar([aviso.id])
     setAbierto(false)
     if (aviso.lead_id) onAbrirLead(aviso.lead_id)
+    else if (aviso.tipo === 'importados') onVerLeads()
   }
 
   const { noLeidas, avisos } = datos
@@ -104,7 +132,7 @@ export default function Avisos({ onAbrirLead, cambios }) {
           <div className="max-h-96 overflow-y-auto">
             {avisos.length === 0 && (
               <p className="px-3.5 py-6 text-center text-xs text-text-tertiary">
-                Cuando alguien escriba en uno de tus contactos, te avisamos acá.
+                Cuando te asignen un contacto o alguien escriba en uno tuyo, te avisamos acá.
               </p>
             )}
             {avisos.map((a) => (
@@ -117,10 +145,7 @@ export default function Avisos({ onAbrirLead, cambios }) {
               >
                 <span className={`mt-1.5 w-1.5 h-1.5 rounded-full shrink-0 ${a.leida ? 'bg-transparent' : 'bg-accent'}`} />
                 <span className="min-w-0">
-                  <span className="block text-xs text-text-primary">
-                    <strong className="font-semibold">{a.autor?.nombre?.split(' ')[0] || 'Alguien'}</strong> escribió en{' '}
-                    <strong className="font-semibold">{a.lead?.nombre || 'un contacto'}</strong>
-                  </span>
+                  <span className="block text-xs text-text-primary">{titulo(a)}</span>
                   <span className="block text-xs text-text-secondary mt-0.5 line-clamp-2">{a.texto}</span>
                   <span className="block text-[10px] text-text-tertiary mt-1">{haceCuanto(a.created_at)}</span>
                 </span>

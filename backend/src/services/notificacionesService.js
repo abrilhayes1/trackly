@@ -18,7 +18,7 @@ async function contarNoLeidas(supabase) {
 async function listar(supabase) {
   const { data, error } = await supabase
     .from('notificaciones')
-    .select('id, texto, leida, created_at, lead_id, autor:profiles!autor_id(nombre), lead:leads!lead_id(nombre)')
+    .select('id, tipo, cantidad, texto, leida, created_at, lead_id, autor:profiles!autor_id(nombre), lead:leads!lead_id(nombre)')
     .order('created_at', { ascending: false })
     .limit(ULTIMOS);
   if (faltaLaTabla(error)) return { noLeidas: 0, avisos: [] };
