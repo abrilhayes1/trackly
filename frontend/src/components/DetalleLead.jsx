@@ -12,6 +12,13 @@ import { nombreEventos } from '../lib/charlas'
 
 const niveles = Object.keys(etiquetaInteres)
 
+const textoInactivo = {
+  vencido: 'Está vencido: nadie lo contactó a tiempo. Si lo reactivás, pasa a tu nombre.',
+  archivo: 'Está archivado. Si lo reactivás, vuelve a estar activo a tu nombre.',
+  perdido: 'Está cerrado como perdido. Si volvió a escribir, reactivalo y pasa a tu nombre.',
+  ganado: 'Está cerrado como ganado. Si vuelve por otra cosa, reactivalo y pasa a tu nombre.',
+}
+
 function Seccion({ titulo, children, tour }) {
   return (
     <div data-tour={tour} className="px-5 py-3.5 border-b border-border-tertiary">
@@ -105,6 +112,7 @@ export default function DetalleLead({ lead, userId, rol, miNombre, equipo, onCer
   const [error, setError] = useState(null)
   const [aviso, setAviso] = useState(null)
   const [guardando, setGuardando] = useState(false)
+  const [confirmarReactivar, setConfirmarReactivar] = useState(false)
   const [entrada, setEntrada] = useState('')
   const [recordatorio, setRecordatorio] = useState(aInputDateTime(lead.recordatorio))
   // próximo paso: si se acaba de registrar el contacto se pregunta; "No hace falta" lo oculta
@@ -193,6 +201,23 @@ export default function DetalleLead({ lead, userId, rol, miNombre, equipo, onCer
       })
       setHistorial((actual) => [nueva, ...actual])
       setEntrada('')
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  // cualquiera del equipo puede reactivar un contacto que no esté activo: pasa a su nombre
+  async function reactivar() {
+    setGuardando(true)
+    setError(null)
+    try {
+      const ruta = lead.estado === 'vencido' ? 'reclamar' : 'reactivar'
+      const datos = await apiFetch(`/api/leads/${lead.id}/${ruta}`, { method: 'POST' })
+      onCambio({ ...datos, asesor: { nombre: miNombre } })
+      setConfirmarReactivar(false)
+      await cargarHistorial()
     } catch (e) {
       setError(e.message)
     } finally {
@@ -295,7 +320,31 @@ export default function DetalleLead({ lead, userId, rol, miNombre, equipo, onCer
           </div>
         </div>
 
-        {!esMio && (
+        {lead.estado !== 'activo' && (
+          <div className="px-5 py-2.5 border-b text-[11px] bg-accent/[0.06] border-border-tertiary text-text-primary flex items-center gap-3">
+            <span className="flex-1">
+              {textoInactivo[lead.estado]}
+              {confirmarReactivar && ' Va a dejar de contar como ganado en las estadísticas hasta que lo vuelvas a cerrar.'}
+            </span>
+            {confirmarReactivar && (
+              <button
+                onClick={() => setConfirmarReactivar(false)}
+                className="text-[11px] px-2.5 py-1.5 rounded-md border border-border-secondary"
+              >
+                Cancelar
+              </button>
+            )}
+            <button
+              onClick={() => (lead.estado === 'ganado' && !confirmarReactivar ? setConfirmarReactivar(true) : reactivar())}
+              disabled={guardando}
+              className="text-[11px] font-medium px-3 py-1.5 rounded-md bg-accent text-white disabled:opacity-50"
+            >
+              {confirmarReactivar ? 'Sí, reactivar' : 'Reactivar'}
+            </button>
+          </div>
+        )}
+
+        {!esMio && lead.estado === 'activo' && (
           <div className="px-5 py-2.5 border-b text-[11px] bg-amber-bg border-amber-border text-amber-text">
             Este contacto está asignado a <strong>{nombreAsesor}</strong>.{' '}
             {esLider

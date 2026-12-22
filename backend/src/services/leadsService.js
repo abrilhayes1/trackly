@@ -269,7 +269,7 @@ async function agregarHistorial(supabase, user, leadId, body) {
   return data;
 }
 
-// Reclamar un vencido (CU06) o reactivar un archivado (CU10): el lead queda activo, a nombre de
+// Reclamar un vencido (CU06) o reactivar uno archivado, ganado o perdido (CU10): el lead queda activo, a nombre de
 // quien lo toma, y el conteo de días sin contacto vuelve a empezar. Las funciones de la base hacen
 // todo junto (estado, asesor e historial) y frenan a un segundo asesor que llegue tarde.
 async function tomarLead(supabase, funcion, leadId) {

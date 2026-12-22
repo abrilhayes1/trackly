@@ -1,7 +1,7 @@
 // Tarjeta del lead (RF42 / RF44): contactarlo (con plantillas), su consulta y emails, el nivel de
 // interés, el seguimiento (último contacto y próximo recordatorio), el cierre y el historial.
 // Abajo: "Agregar nota" y "Actualizar estado" (registrar contacto, ganado o perdido); si está
-// vencido o archivado, "Reclamar" o "Reactivar".
+// vencido, "Reclamar"; si está archivado, ganado o perdido, "Reactivar".
 import { useEffect, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
@@ -142,10 +142,19 @@ export default function TarjetaLead() {
     }
   }
 
-  // reclamar un vencido o reactivar un archivado: pasa a ser tuyo y vuelve a activo
+  // reclamar un vencido o reactivar cualquier otro que no esté activo: pasa a ser tuyo
   async function tomar() {
     const vencido = lead.estado === 'vencido'
     if (vencido && !(await confirmar('¿Reclamar este lead?', 'Pasa a ser tuyo y vuelve a estar activo.', 'Reclamar'))) return
+    if (
+      lead.estado === 'ganado' &&
+      !(await confirmar(
+        '¿Reactivar este lead?',
+        'Pasa a ser tuyo y deja de contar como ganado hasta que lo vuelvas a cerrar.',
+        'Reactivar',
+      ))
+    )
+      return
     setGuardando(true)
     setError(null)
     try {
@@ -222,7 +231,7 @@ export default function TarjetaLead() {
     vencido: [c.fondo3, c.texto],
     archivo: [c.fondo3, c.texto2],
   }[lead.estado] || [c.avatarFondo, c.urgenteAzul]
-  const puedeTomar = lead.estado === 'vencido' || lead.estado === 'archivo'
+  const puedeTomar = lead.estado !== 'activo'
 
   return (
     <View style={{ flex: 1, backgroundColor: c.fondo2 }}>
@@ -514,28 +523,20 @@ export default function TarjetaLead() {
           backgroundColor: c.fondo,
         }}
       >
-        {puedeTomar ? (
-          <Boton
-            texto={lead.estado === 'vencido' ? 'Reclamar lead' : 'Reactivar lead'}
-            onPress={tomar}
-            disabled={guardando}
-            style={{ flex: 1 }}
-          />
-        ) : (
-          <>
-            <Boton
-              texto="Agregar nota"
-              style={{ flex: 1 }}
-              tipo="secundario"
-              onPress={() => {
-                setError(null)
-                setHoja('nota')
-              }}
-            />
-            {puedeEditar && lead.estado === 'activo' && (
-              <Boton texto="Actualizar estado" onPress={() => setHoja('estado')} style={{ flex: 1 }} />
-            )}
-          </>
+        <Boton
+          texto="Agregar nota"
+          style={{ flex: 1 }}
+          tipo="secundario"
+          onPress={() => {
+            setError(null)
+            setHoja('nota')
+          }}
+        />
+        {puedeTomar && (
+          <Boton texto={lead.estado === 'vencido' ? 'Reclamar' : 'Reactivar'} onPress={tomar} disabled={guardando} style={{ flex: 1 }} />
+        )}
+        {puedeEditar && lead.estado === 'activo' && (
+          <Boton texto="Actualizar estado" onPress={() => setHoja('estado')} style={{ flex: 1 }} />
         )}
       </View>
 

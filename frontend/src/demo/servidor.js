@@ -271,7 +271,17 @@ const rutasLeads = {
     return { id: h.id, texto, created_at: h.created_at, autor: { nombre: c.yo.nombre } }
   },
   'POST /api/leads/:id/reclamar': (c, q, p) => tomar(c, p.id, 'vencido', 'Reclamado'),
-  'POST /api/leads/:id/reactivar': (c, q, p) => tomar(c, p.id, 'archivo', 'Reactivado desde Archivo'),
+  'POST /api/leads/:id/reactivar': (c, q, p) => {
+    const l = leadDelEquipo(c, p.id)
+    if (l.estado === 'activo')
+      error(409, l.asesor_id === c.uid ? 'Este contacto ya está activo a tu nombre.' : 'Este contacto está activo: no se puede reactivar.')
+    if (l.estado === 'vencido') return tomar(c, p.id, 'vencido', 'Reclamado')
+    if (l.estado === 'archivo') return tomar(c, p.id, 'archivo', 'Reactivado desde Archivo')
+    const cierre = db.cierres.find((x) => x.lead_id === l.id)
+    db.cierres = db.cierres.filter((x) => x.lead_id !== l.id)
+    const detalle = l.estado === 'ganado' ? cierre?.producto : cierre?.motivo
+    return tomar(c, p.id, l.estado, `Reactivado (estaba ${l.estado}${detalle ? `: ${detalle}` : ''})`)
+  },
   'POST /api/leads/:id/reasignar': (c, q, p, b) => {
     exigirLider(c, 'Solo el líder puede reasignar leads')
     const l = leadDelEquipo(c, p.id)
